@@ -164,6 +164,8 @@ footer{color:var(--dim);font-size:13px}
 .gex em{font-style:normal;font-weight:500;font-size:13px;color:var(--ok)}
 .gcard{align-items:flex-start!important}
 .gnext{color:var(--acc)!important;font-weight:600}
+svg.fig.mini{width:76px;flex:none;margin:0;background:rgba(0,0,0,.25);border-radius:8px}
+.exlist button{align-items:center!important}
 svg.fig{width:min(320px,82vw);height:auto;display:block;margin:0 auto}
 .vid{color:var(--acc);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 6px}
 .vid:focus-visible{outline:3px solid var(--acc);border-radius:8px}
@@ -227,6 +229,7 @@ svg.fig{width:min(320px,82vw);height:auto;display:block;margin:0 auto}
     <div class="set"><div><b>Vuelta a la calma: yoga en silla</b><div class="small">3 posturas de 60 s al terminar cada misión</div></div><button class="tog" id="tYoga" aria-pressed="true" aria-label="Yoga en silla"></button></div>
     <div class="set"><div><b>Sonido</b><div class="small">Pitidos al terminar cada cuenta regresiva</div></div><button class="tog" id="tSound" aria-pressed="true" aria-label="Sonido"></button></div>
     <div class="set"><div><b>Respaldo</b><div class="small">Copiá tu progreso para guardarlo o pasarlo a otro dispositivo</div></div><div class="row" style="justify-content:flex-end"><button class="ghost" id="bkCopy">Copiar</button><button class="ghost" id="bkRest">Restaurar</button></div></div>
+    <div class="set"><div><b>Actualizar la app</b><div class="small">Si no ves lo último, tocá acá (necesita internet). Tu progreso no se borra.</div></div><button class="ghost" id="upd">Actualizar</button></div>
     <div class="set"><div><b>Reiniciar campaña</b><div class="small">Borra todo el progreso</div></div><button class="ghost" id="reset">Reiniciar</button></div>
     <p class="small" id="sync">Progreso guardado en este dispositivo.</p>
   </div>
@@ -239,7 +242,7 @@ svg.fig{width:min(320px,82vw);height:auto;display:block;margin:0 auto}
     <p><b>Puntos:</b> 10 por serie, 50 por misión cumplida, 25 extra si todas las series llegan al tope del rango y 15 por la vuelta a la calma. El descanso activo suma 30.</p>
   </div>
 </div></section>
-<footer class="band"><div class="wrap">Basado en el «Plan de Calistenia Militar · 28 Días». Si sentís dolor articular, cortá y consultá a un profesional. · Versión 6</div></footer>
+<footer class="band"><div class="wrap">Basado en el «Plan de Calistenia Militar · 28 Días». Si sentís dolor articular, cortá y consultá a un profesional. · Versión 7</div></footer>
 </main>
 
 <div id="ov" role="dialog" aria-modal="true"></div>
@@ -511,7 +514,7 @@ function render(){
       <div class="mday">Día ${String(nd).padStart(2,'0')}</div>
       <div class="mblock">${b.n} <span style="color:var(--dim);font-weight:600">· ${b.s}</span></div>
       <div class="presc"><span>3 series × ${w.lo}–${w.hi}${wi===4?'+':''} reps</span>${ex.some(k=>EX[k].time)?`<span>Tiempo: ${w.tTxt}</span>`:''}<span>Descanso ${w.rest} s</span></div>
-      <ul class="exlist">${ex.map((k,i)=>`<li><button data-k="${k}"><i>${i+1}</i><span>${EX[k].n}${EX[k].time?` <span class="small">· ${w.tTxt}</span>`:''}${EX[k].g?` <span class="small">· ${EX[k].g}</span>`:''}</span><span class="see">Ver cómo</span></button></li>`).join('')}</ul>
+      <ul class="exlist">${ex.map((k,i)=>`<li><button data-k="${k}"><i>${i+1}</i>${figSVG(k).replace('class="fig"','class="fig mini"')}<span>${EX[k].n}${EX[k].time?` <span class="small">· ${w.tTxt}</span>`:''}${EX[k].g?` <span class="small">· ${EX[k].g}</span>`:''}</span><span class="see">Ver cómo</span></button></li>`).join('')}</ul>
       ${S.yoga!==false?`<div class="small" style="margin:-8px 0 18px">Vuelta a la calma: ${yogaOf(nd).map(k=>YP[k].n).join(' · ')}</div>`:''}
       <div class="mact"><button class="btn" id="go">${S.session&&S.session.day===nd?'Continuar misión':'Iniciar misión'}</button>${RESTOK.includes(nd)?'<button class="ghost" id="restBtn">Descanso activo: yoga en silla</button>':''}</div>`;
     $('go').onclick=()=>startSession(nd);
@@ -805,6 +808,12 @@ function showBackup(txt){
     catch(e){toast('Ese texto no es un respaldo válido')}
   };
 }
+$('upd').onclick=async()=>{
+  toast('Buscando la última versión…');
+  try{const rs=await navigator.serviceWorker?.getRegistrations?.();if(rs)for(const r of rs)await r.unregister()}catch(e){}
+  try{if(window.caches)for(const k of await caches.keys())await caches.delete(k)}catch(e){}
+  setTimeout(()=>location.reload(),600);
+};
 $('bkRest').onclick=()=>showBackup('');
 const boot=d=>{if(d&&d.days){S=Object.assign(blank(),d);fixGear()}render();if(S.session&&S.session.phase!=='done')toast('Tenés una misión en curso: tocá Continuar');else if(S.session)S.session=null;initDb()};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
