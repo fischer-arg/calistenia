@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Calistenia militar 28 días</title>
+<meta name="claude:search" content="App de entrenamiento de calistenia militar de 28 días para el teléfono: muestra la misión del día, guía cada serie con temporizadores de trabajo y descanso, y registra repeticiones. Cierra cada misión con posturas de yoga en silla. Suma experiencia, sube de rango desde Recluta hasta Coronel y desbloquea medallas. Permite copiar y restaurar un respaldo del progreso. Estética militar oscura en verde oliva con letras de esténcil, al estilo de un rastreador de hábitos o plan de entrenamiento.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#141910">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-512.png">
+<meta name="apple-mobile-web-app-title" content="Calistenia">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141910;--panel:#1e2618;--panel2:#273120;--line:#3a4730;--olive:#5d7236;--ink:#ece5c8;--dim:#a9a88c;--acc:#ff6a2b;--ok:#9cc25a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{margin:0;font-weight:400;line-height:1.05}
+h1,.stencil{font-family:"Black Ops One",Impact,sans-serif}
+h2{font-family:"Black Ops One",Impact,sans-serif;font-size:clamp(24px,4vw,32px);margin-bottom:16px}
+.cond{font-family:"Barlow Condensed",Barlow,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{padding-block:clamp(22px,4vw,48px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+.btn{background:var(--acc);color:#1a0e06;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:21px;padding:12px 22px;letter-spacing:.3px}
+.btn:active{transform:translateY(1px)}
+.ghost{background:transparent;border:2px solid var(--line);color:var(--ink);font-weight:600;padding:8px 16px}
+.small{font-size:14px;color:var(--dim)}
+
+/* top */
+header.band{padding-bottom:0;padding-top:max(18px,env(safe-area-inset-top,0px))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top h1{font-size:clamp(22px,4.4vw,34px)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:600;font-size:15px;display:flex;gap:6px;align-items:center}
+.chip b{color:var(--acc);font-family:"Barlow Condensed";font-size:19px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.mission{background:linear-gradient(160deg,#33421f,#1c2414);border-radius:20px;padding:clamp(20px,3.5vw,32px);position:relative;overflow:hidden}
+.mission::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 22px,rgba(255,255,255,.025) 22px 44px);pointer-events:none}
+.mission>*{position:relative;z-index:1}
+.mtag{font-family:"Barlow Condensed";font-weight:700;font-size:17px;color:var(--ok)}
+.mday{font-family:"Black Ops One";font-size:clamp(56px,12vw,96px);line-height:.95;margin:6px 0 2px}
+.mblock{font-family:"Barlow Condensed";font-weight:800;font-size:clamp(28px,5vw,40px);line-height:1}
+.presc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.presc span{background:rgba(0,0,0,.28);border-radius:10px;padding:6px 10px;font-weight:600}
+.exlist{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:6px}
+.exlist li{display:flex;gap:10px;align-items:baseline}
+.exlist i{font-style:normal;font-family:"Black Ops One";color:var(--acc);width:1.2em}
+.mact{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.rank{background:var(--panel);border-radius:20px;padding:20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.rank svg{width:min(170px,46vw);height:auto}
+.rname{font-family:"Black Ops One";font-size:clamp(24px,4vw,30px)}
+.bar{height:12px;background:#0f130c;border-radius:6px;overflow:hidden;width:100%}
+.bar>div{height:100%;background:var(--acc);border-radius:6px;transition:width .6s}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin-top:8px}
+.kpis div{background:var(--panel2);border-radius:12px;padding:8px 4px}
+.kpis b{display:block;font-family:"Barlow Condensed";font-size:28px;line-height:1.1}
+.kpis span{font-size:13px;color:var(--dim)}
+
+/* grid of days */
+.weeks{display:grid;gap:14px}
+.wk h3{font-family:"Barlow Condensed";font-weight:800;font-size:20px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.wk h3 span{font-family:Barlow;font-weight:500;font-size:14px;color:var(--dim)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{background:var(--panel);border:2px solid transparent;border-radius:12px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:76px;position:relative}
+.day .n{font-family:"Black Ops One";font-size:20px;line-height:1}
+.day .b{font-size:12px;color:var(--dim);line-height:1.1}
+.day.done{background:var(--olive)}
+.day.done .b{color:var(--ink)}
+.day.rest{background:#3c4a2a}
+.day.next{border-color:var(--acc)}
+.day .ck{width:22px;height:22px}
+.day.done .ico{display:none}
+.ico{width:22px;height:22px;opacity:.7}
+
+/* stats */
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border-radius:18px;padding:18px}
+.chart{display:flex;align-items:flex-end;gap:3px;height:150px;border-bottom:2px solid var(--line);padding-top:10px}
+.chart div{flex:1;background:var(--line);border-radius:4px 4px 0 0;min-height:3px;position:relative}
+.chart div.on{background:var(--acc)}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin-top:4px}
+.big{font-family:"Black Ops One";font-size:clamp(38px,7vw,56px);line-height:1;color:var(--acc)}
+.recs{display:grid;gap:6px;margin-top:6px}
+.rec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.rec b{font-family:"Barlow Condensed";font-size:22px}
+.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.medal{background:var(--panel);border-radius:14px;padding:12px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.medal svg{width:54px;height:64px}
+.medal b{font-family:"Barlow Condensed";font-size:17px;line-height:1.1}
+.medal span{font-size:13px;color:var(--dim);line-height:1.2}
+.medal.off{opacity:.38;filter:grayscale(1)}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tog{width:60px;height:34px;border-radius:999px;background:var(--line);position:relative;min-height:34px;flex:none}
+.tog::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:var(--ink);transition:left .2s}
+.tog[aria-pressed=true]{background:var(--acc)}
+.tog[aria-pressed=true]::after{left:30px}
+.notes{font-size:15px;color:var(--dim)}
+.notes b{color:var(--ink)}
+footer{color:var(--dim);font-size:13px}
+
+/* overlay */
+#ov{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;flex-direction:column;overflow-y:auto;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#ov.show{display:flex}
+.ovtop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ovtop .ghost{padding:6px 14px}
+.prog{display:flex;gap:4px;margin:12px 0 0}
+.prog div{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.prog div.d{background:var(--ok)}
+.prog div.c{background:var(--acc)}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:18px 0;max-width:560px;margin:0 auto;width:100%}
+.phase{font-family:"Barlow Condensed";font-weight:800;font-size:19px;color:var(--ok)}
+.exname{font-family:"Black Ops One";font-size:clamp(30px,8vw,46px);line-height:1.05}
+.cue{color:var(--dim);max-width:44ch}
+.pips{display:flex;gap:10px}
+.pips span{width:16px;height:16px;border-radius:50%;border:2px solid var(--dim)}
+.pips span.d{background:var(--ok);border-color:var(--ok)}
+.pips span.c{border-color:var(--acc);background:var(--acc)}
+.stepper{display:flex;align-items:center;gap:14px}
+.stepper button{width:64px;height:64px;border-radius:50%;background:var(--panel2);font-size:34px;font-weight:700}
+.reps{font-family:"Black Ops One";font-size:clamp(88px,26vw,140px);line-height:1;min-width:2ch}
+.ring{position:relative;width:min(260px,70vw);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .t b{font-family:"Black Ops One";font-size:clamp(60px,18vw,88px);line-height:1}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.wide{width:100%;max-width:420px;font-size:24px;padding:16px}
+.quote{font-family:"Barlow Condensed";font-weight:700;font-size:22px;max-width:30ch}
+.mob{list-style:none;padding:0;margin:0;display:grid;gap:6px;text-align:left}
+.mob li{background:var(--panel);border-radius:10px;padding:8px 12px}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.sum div{background:var(--panel);border-radius:12px;padding:10px 4px}
+.sum b{display:block;font-family:"Black Ops One";font-size:30px;color:var(--acc)}
+.sum span{font-size:13px;color:var(--dim)}
+.newm{background:var(--panel2);border-radius:12px;padding:10px 14px;width:100%}
+.pop{animation:pop .7s ease-out}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.sheet{background:var(--panel);border-radius:16px;padding:16px;width:100%;text-align:left}
+.sheet table{width:100%;border-collapse:collapse;font-size:15px}
+.sheet td{padding:6px 4px;border-bottom:1px solid var(--line)}
+.sheet td:last-child{text-align:right;font-weight:700}
+#toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;z-index:60;display:none;max-width:90vw;text-align:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap top">
+    <h1>Calistenia militar · 28 días</h1>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<main>
+<section class="band"><div class="wrap hero">
+  <div class="mission" id="mission"></div>
+  <div class="rank" id="rank"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Campaña de 28 días</h2>
+  <div class="weeks" id="weeks"></div>
+  <p class="small">Tocá cualquier día para ver el detalle, entrenarlo o corregirlo.</p>
+</div></section>
+
+<section class="band" style="background:#10140d"><div class="wrap cols">
+  <div class="card">
+    <h2>Volumen por día</h2>
+    <div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:10px">
+      <div><div class="big" id="totReps">0</div><span class="small">repeticiones totales</span></div>
+      <div><div class="big" id="totTime">0</div><span class="small">minutos en plancha y acondicionamiento</span></div>
+    </div>
+    <div class="chart" id="chart"></div>
+    <div class="axis"><span>Día 1</span><span>Día 14</span><span>Día 28</span></div>
+  </div>
+  <div class="card">
+    <h2>Récords personales</h2>
+    <div class="small">Mejor serie de cada ejercicio</div>
+    <div class="recs" id="recs"></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Medallas</h2>
+  <div class="medals" id="medals"></div>
+</div></section>
+
+<section class="band" style="background:#10140d"><div class="wrap cols">
+  <div class="card">
+    <h2>Ajustes</h2>
+    <div class="set"><div><b>Tengo barra, banda o mancuernas</b><div class="small">Agrega 3 series de remo o dominadas en los días de tren superior</div></div><button class="tog" id="tEquip" aria-pressed="false" aria-label="Equipo"></button></div>
+    <div class="set"><div><b>Calentamiento guiado</b><div class="small">5 minutos de movilidad antes de cada misión</div></div><button class="tog" id="tWarm" aria-pressed="true" aria-label="Calentamiento"></button></div>
+    <div class="set"><div><b>Vuelta a la calma: yoga en silla</b><div class="small">3 posturas de 60 s al terminar cada misión</div></div><button class="tog" id="tYoga" aria-pressed="true" aria-label="Yoga en silla"></button></div>
+    <div class="set"><div><b>Sonido</b><div class="small">Pitidos al terminar cada cuenta regresiva</div></div><button class="tog" id="tSound" aria-pressed="true" aria-label="Sonido"></button></div>
+    <div class="set"><div><b>Respaldo</b><div class="small">Copiá tu progreso para guardarlo o pasarlo a otro dispositivo</div></div><div class="row" style="justify-content:flex-end"><button class="ghost" id="bkCopy">Copiar</button><button class="ghost" id="bkRest">Restaurar</button></div></div>
+    <div class="set"><div><b>Reiniciar campaña</b><div class="small">Borra todo el progreso</div></div><button class="ghost" id="reset">Reiniciar</button></div>
+    <p class="small" id="sync">Progreso guardado en este dispositivo.</p>
+  </div>
+  <div class="card notes">
+    <h2 style="color:var(--ink)">Reglas del plan</h2>
+    <p><b>Protocolo:</b> 3 series por ejercicio. Completá las 3 series de un ejercicio antes de pasar al siguiente.</p>
+    <p><b>Progresión:</b> semana 1, 10–12 reps y 60 s de descanso; semana 2, 12–15 y 55 s; semana 3, 15–18 y 50 s; semana 4, 18–20+ y 45 s. Plancha y acondicionamiento van por tiempo: 30, 35–40, 45 y 50–60 s.</p>
+    <p><b>Recuperación:</b> calentá 5 minutos (hombros, cadera, muñecas). Si sentís fatiga acumulada, usá el día 7 de cada semana como descanso total.</p>
+    <p><b>Yoga en silla:</b> cierra cada misión con las 3 posturas de su día (60 s cada una). El programa de yoga tiene 24 días; del 25 al 28 se repiten los días 1 a 4. Los días 7, 14 y 21, el descanso activo es una sesión de yoga de 6 minutos.</p>
+    <p><b>Puntos:</b> 10 por serie, 50 por misión cumplida, 25 extra si todas las series llegan al tope del rango y 15 por la vuelta a la calma. El descanso activo suma 30.</p>
+  </div>
+</div></section>
+<footer class="band"><div class="wrap">Basado en el «Plan de Calistenia Militar · 28 Días». Si sentís dolor articular, cortá y consultá a un profesional.</div></footer>
+</main>
+
+<div id="ov" role="dialog" aria-modal="true"></div>
+<div id="toast"></div>
+
+<script>
+{
+const WEEKS=[
+ {name:'Adaptación',lo:10,hi:12,t:30,tTxt:'30 s',rest:60},
+ {name:'Consolidación',lo:12,hi:15,t:35,tTxt:'35–40 s',rest:55},
+ {name:'Intensificación',lo:15,hi:18,t:45,tTxt:'45 s',rest:50},
+ {name:'Resistencia máxima',lo:18,hi:20,t:50,tTxt:'50–60 s',rest:45}
+];
+const EX={
+ push:{n:'Flexiones tradicionales',c:'Cuerpo en línea, codos a 45°, pecho a un puño del piso.'},
+ diam:{n:'Flexiones diamante',c:'Manos juntas bajo el esternón, codos pegados al cuerpo.'},
+ dips:{n:'Fondos en silla o banco',c:'Bajá hasta 90° de codo, hombros lejos de las orejas.'},
+ row:{n:'Remo o dominadas',c:'Llevá las escápulas atrás primero y controlá la bajada.'},
+ sq:{n:'Sentadillas',c:'Peso en los talones, rodillas siguen la punta de los pies.'},
+ lun:{n:'Estocadas alternadas',c:'Torso erguido, rodilla de atrás cerca del piso. Cada pierna cuenta 1.'},
+ calf:{n:'Elevaciones de talones',c:'Subí, sostené 1 segundo arriba y bajá lento.'},
+ plank:{n:'Plancha frontal',c:'Glúteos y abdomen firmes, sin hundir la cadera.',time:1},
+ legs:{n:'Elevaciones de piernas',c:'Zona lumbar pegada al piso, bajá sin tocar.'},
+ bike:{n:'Abdominales bicicleta',c:'Codo hacia la rodilla contraria, lento. Cada lado cuenta 1.'},
+ burp:{n:'Burpees',c:'Ritmo constante. Agregá la flexión si podés.',time:1},
+ jj:{n:'Jumping jacks',c:'Aterrizá suave sobre la punta de los pies.',time:1},
+ mc:{n:'Escaladores',c:'Cadera baja, rodillas al pecho rápido.',time:1}
+};
+const BLOCKS={
+ sup:{n:'Tren superior',s:'Empuje',ex:['push','diam','dips']},
+ inf:{n:'Tren inferior',s:'Piernas',ex:['sq','lun','calf']},
+ core:{n:'Core',s:'Zona media',ex:['plank','legs','bike']},
+ full:{n:'Full body',s:'Acondicionamiento',ex:['burp','jj','mc']},
+ fin:{n:'Core final',s:'Cierre',ex:['plank','legs','bike']}
+};
+const PLAN=['sup','inf','core','full','sup','inf','core','full','sup','inf','core','full','sup','inf','sup','inf','core','full','sup','inf','core','full','sup','inf','core','full','sup','fin'];
+const RESTOK=[7,14,21];
+const RANKS=[['Recluta',0],['Soldado',1],['Cabo',3],['Cabo primero',5],['Sargento',7],['Sargento primero',10],['Subteniente',13],['Teniente',16],['Teniente primero',19],['Capitán',22],['Mayor',25],['Coronel',28]];
+const LINES=['El dolor de hoy es la fuerza de mañana.','Nadie viene a hacerlo por vos. Serie siguiente.','Respirá. Recuperá. Volvé al frente.','La disciplina gana cuando la motivación se va.','Cada repetición es una orden cumplida.','Cansado no es terminado.','Lo difícil hoy, rutina en dos semanas.','Firme. Una serie más y avanzás de posición.'];
+const MOB=['Círculos de hombros, 30 s cada sentido','Rotaciones de cadera, 30 s cada sentido','Círculos de muñecas y flexión de dedos, 30 s','Balanceo de piernas adelante y al costado, 1 min','Sentadilla profunda sostenida, 30 s','Jumping jacks suaves, 1 min'];
+const YP={
+ mont:{n:'Montaña sentado',c:'Al borde de la silla, pies firmes, columna alta y hombros abajo. Respirá lento por la nariz.'},
+ homb:{n:'Círculos de hombros',c:'Círculos amplios hacia atrás; a mitad de tiempo, hacia adelante.'},
+ lat:{n:'Estiramiento lateral sentado',c:'Un brazo arriba e inclinate al lado contrario. Cambiá de lado a mitad de tiempo.'},
+ gato:{n:'Gato-vaca sentado',c:'Manos en las rodillas. Inhalá abriendo el pecho, exhalá redondeando la espalda.'},
+ pecho:{n:'Apertura de pecho',c:'Tomá el respaldo o entrelazá las manos atrás y abrí el pecho sin arquear la zona lumbar.'},
+ tob:{n:'Círculos de tobillo',c:'Una pierna extendida, círculos lentos en ambos sentidos. Cambiá de pierna a mitad.'},
+ tors:{n:'Torsión sentado',c:'Crecé al inhalar y girá al exhalar tomando el respaldo. Cambiá de lado a mitad.'},
+ arr:{n:'Brazos arriba',c:'Brazos al techo, palmas enfrentadas, costillas abajo. Crecé en cada inhalación.'},
+ tal:{n:'Elevación de talones',c:'Subí y bajá los talones lento, con el abdomen activo.'},
+ ded:{n:'Elevación de dedos',c:'Talones apoyados, subí la punta de los pies y bajá controlado.'},
+ mar:{n:'Marcha sentado',c:'Elevá las rodillas alternando, espalda despegada del respaldo y abdomen firme.'},
+ agui:{n:'Brazos de águila sentado',c:'Cruzá brazos y codos, elevá los codos y bajá los hombros. Cambiá el cruce a mitad.'},
+ rod:{n:'Elevación de rodillas',c:'Llevá una rodilla hacia el pecho sin encorvarte, bajá lento. Alterná.'},
+ flex:{n:'Flexión sentado',c:'Inclinate hacia adelante sobre los muslos, cuello suelto, respiración larga.'},
+ desl:{n:'Deslizamiento de talones',c:'Deslizá un talón adelante y atrás por el piso, abdomen firme. Alterná.'},
+ guer:{n:'Brazos de guerrero sentado',c:'Brazos extendidos a los lados, mirada sobre la mano de adelante. Cambiá a mitad.'},
+ pier:{n:'Extensión de piernas',c:'Extendé una pierna recta, sostené 2 segundos y bajá. Alterná.'}
+};
+const YD=[['mont','homb','lat'],['gato','pecho','tob'],['tors','arr','tal'],['homb','flex','ded'],['mont','mar','pecho'],['gato','lat','desl'],['guer','tors','rod'],['pecho','flex','pier'],['mont','agui','tob'],['gato','lat','rod'],['tors','pecho','desl'],['guer','flex','ded'],['mont','arr','tal'],['homb','tors','pier'],['gato','agui','mar'],['pecho','flex','tob'],['guer','lat','tal'],['gato','tors','ded'],['mont','arr','pier'],['agui','flex','ded'],['guer','pecho','tob'],['gato','lat','rod'],['arr','tors','tal'],['mont','lat','flex']];
+const yogaOf=d=>YD[(d-1)%24];
+const YSEC=60;
+const KEY='calis28-v1';
+const $=id=>document.getElementById(id);
+const blank=()=>({v:1,days:{},pb:{},equip:false,warm:true,sound:true,yoga:true,session:null,updated:0});
+let S=blank();
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(blank(),JSON.parse(r))}catch(e){}
+
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const weekOf=d=>WEEKS[Math.floor((d-1)/7)];
+const doneDays=()=>Object.keys(S.days).filter(k=>S.days[k].done).map(Number);
+const nextDay=()=>{for(let d=1;d<=28;d++)if(!S.days[d]?.done)return d;return 0};
+const totalXP=()=>doneDays().reduce((a,d)=>a+(S.days[d].xp||0),0);
+const rankIdx=n=>{let r=0;RANKS.forEach((k,i)=>{if(n>=k[1])r=i});return r};
+const sumReps=d=>{const l=S.days[d]?.log||{};return Object.keys(l).filter(k=>!EX[k].time).reduce((a,k)=>a+l[k].reduce((x,y)=>x+y,0),0)};
+const sumTime=d=>{const l=S.days[d]?.log||{};return Object.keys(l).filter(k=>EX[k].time).reduce((a,k)=>a+l[k].reduce((x,y)=>x+y,0),0)};
+function streak(){
+  const set=new Set(doneDays().map(d=>S.days[d].date));
+  const d=new Date();let n=0;
+  const key=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+  if(!set.has(key(d)))d.setDate(d.getDate()-1);
+  while(set.has(key(d))){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+function exercisesFor(d){
+  const b=PLAN[d-1];const l=[...BLOCKS[b].ex];
+  if(S.equip&&b==='sup')l.push('row');
+  return l;
+}
+
+/* ---------- drawing ---------- */
+function star(cx,cy,r,fill){let p=[];for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?r*.45:r;p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1))}return `<polygon points="${p.join(' ')}" fill="${fill}"/>`}
+function sun(cx,cy,r){let s='';for(let i=0;i<16;i++){const a=Math.PI/8*i;s+=`<line x1="${cx+r*.7*Math.cos(a)}" y1="${cy+r*.7*Math.sin(a)}" x2="${cx+r*1.25*Math.cos(a)}" y2="${cy+r*1.25*Math.sin(a)}" stroke="#ffd36b" stroke-width="3" stroke-linecap="round"/>`}return s+`<circle cx="${cx}" cy="${cy}" r="${r*.62}" fill="#ffd36b"/><circle cx="${cx}" cy="${cy}" r="${r*.62}" fill="none" stroke="#b8862a" stroke-width="2"/>`}
+function insignia(i){
+  let g='';
+  if(i===0)g=`<text x="100" y="128" text-anchor="middle" font-family="Black Ops One" font-size="72" fill="#ece5c8">R</text>`;
+  else if(i<=5){const ch=Math.min(i,3),rk=Math.max(0,i-3);for(let k=0;k<ch;k++){const y=62+k*26;g+=`<polyline points="44,${y+34} 100,${y} 156,${y+34}" fill="none" stroke="#ffcf5a" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>`}for(let k=0;k<rk;k++){const y=62+ch*26+14+k*22;g+=`<path d="M44 ${y} Q100 ${y+30} 156 ${y}" fill="none" stroke="#ffcf5a" stroke-width="12" stroke-linecap="round"/>`}}
+  else if(i<=9){const n=i-5;const xs=[[100],[72,128],[58,100,142],[58,100,142]][n-1];xs.forEach(x=>g+=star(x,104,24,'#ffcf5a'));if(n===4)g+=`<rect x="48" y="140" width="104" height="12" rx="4" fill="#ffcf5a"/>`}
+  else if(i===10)g=sun(100,108,40);
+  else g=sun(62,92,22)+sun(138,92,22)+sun(100,138,22);
+  return `<svg viewBox="0 0 200 220" aria-hidden="true"><path d="M100 8 L188 40 V112 C188 166 148 198 100 214 C52 198 12 166 12 112 V40 Z" fill="#3a4a26" stroke="#7d924d" stroke-width="5"/><path d="M100 22 L174 49 V112 C174 158 140 186 100 199 C60 186 26 158 26 112 V49 Z" fill="#2a3620"/>${g}</svg>`;
+}
+const ICO={sup:'M4 14h16M7 10v8M17 10v8M2 12v4M22 12v4',inf:'M9 3v8l-3 10M15 3v8l3 10M9 11h6',core:'M7 4h10v16H7zM7 9h10M7 14h10',full:'M12 4a2 2 0 1 0 0 .1M6 21l3-8 3 3 3-3 3 8M5 9l7 2 7-2',fin:'M7 4h10v16H7zM7 9h10M7 14h10'};
+const icon=b=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${ICO[b]}"/></svg>`;
+const CHECK=`<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6" fill="none" stroke="#ece5c8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function medalSvg(c,glyph){return `<svg viewBox="0 0 54 64" aria-hidden="true"><path d="M14 0h10l6 18H20zM30 0h10l-6 18H24z" fill="${c[1]}"/><circle cx="27" cy="40" r="20" fill="${c[0]}"/><circle cx="27" cy="40" r="15" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="2"/><text x="27" y="47" text-anchor="middle" font-family="Black Ops One" font-size="${glyph.length>2?13:19}" fill="#1a1a10">${glyph}</text></svg>`}
+
+/* ---------- medals ---------- */
+const MEDALS=[
+ {id:'m1',n:'Primera misión',d:'Completá el día 1',g:'1',c:['#d9b25a','#ff6a2b'],ok:()=>doneDays().length>=1},
+ {id:'w1',n:'Adaptación',d:'Semana 1 completa',g:'S1',c:['#c9cfc0','#5d7236'],ok:()=>[1,2,3,4,5,6,7].every(d=>S.days[d]?.done)},
+ {id:'w2',n:'Consolidación',d:'Semana 2 completa',g:'S2',c:['#c9cfc0','#5d7236'],ok:()=>[8,9,10,11,12,13,14].every(d=>S.days[d]?.done)},
+ {id:'w3',n:'Intensificación',d:'Semana 3 completa',g:'S3',c:['#c9cfc0','#5d7236'],ok:()=>[15,16,17,18,19,20,21].every(d=>S.days[d]?.done)},
+ {id:'w4',n:'Resistencia',d:'Semana 4 completa',g:'S4',c:['#c9cfc0','#5d7236'],ok:()=>[22,23,24,25,26,27,28].every(d=>S.days[d]?.done)},
+ {id:'r3',n:'Racha de 3',d:'3 días seguidos',g:'x3',c:['#e98a52','#8a3b1a'],ok:()=>S.best>=3},
+ {id:'r7',n:'Racha de 7',d:'7 días seguidos',g:'x7',c:['#e98a52','#8a3b1a'],ok:()=>S.best>=7},
+ {id:'r14',n:'Racha de 14',d:'14 días seguidos',g:'x14',c:['#e98a52','#8a3b1a'],ok:()=>S.best>=14},
+ {id:'p500',n:'500 reps',d:'Repeticiones totales',g:'500',c:['#b7c98f','#3a4a26'],ok:()=>allReps()>=500},
+ {id:'p1500',n:'1500 reps',d:'Repeticiones totales',g:'1.5k',c:['#b7c98f','#3a4a26'],ok:()=>allReps()>=1500},
+ {id:'p3000',n:'3000 reps',d:'Repeticiones totales',g:'3k',c:['#b7c98f','#3a4a26'],ok:()=>allReps()>=3000},
+ {id:'top',n:'Al tope',d:'Una misión con todas las series al máximo',g:'MAX',c:['#ff8f5c','#ff6a2b'],ok:()=>doneDays().some(d=>S.days[d].top)},
+ {id:'y10',n:'Movilidad',d:'10 sesiones de yoga en silla',g:'Y10',c:['#9fd0c0','#3a6a5a'],ok:()=>doneDays().filter(d=>S.days[d].yoga).length>=10},
+ {id:'fin',n:'Coronel',d:'Los 28 días cumplidos',g:'28',c:['#ffd36b','#b8862a'],ok:()=>doneDays().length>=28}
+];
+const allReps=()=>doneDays().reduce((a,d)=>a+sumReps(d),0);
+
+/* ---------- persistence ---------- */
+let dbRef=null,writing=false,pending=false,lastDb='';
+function save(){
+  S.updated=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  pushDb();
+}
+async function pushDb(){
+  if(!dbRef)return;
+  const body=JSON.stringify(Object.assign({},S,{session:null}));
+  if(body===lastDb)return;
+  if(writing){pending=true;return}
+  writing=true;
+  try{await dbRef.set(JSON.parse(body));lastDb=body;$('sync').textContent='Progreso guardado en tu cuenta: lo ves en cualquier dispositivo.'}catch(e){$('sync').textContent='No se pudo sincronizar; queda guardado en este dispositivo.'}
+  writing=false;
+  if(pending){pending=false;pushDb()}
+}
+async function initDb(){
+  if(!window.claude?.use)return;
+  try{
+    const user=await claude.use('user');const db=await claude.use('db');
+    if(!user||!db)return;
+    const id=await user.id();if(!id)return;
+    const ref=db.doc('data/users/'+id+'/app');
+    const snap=await ref.get();
+    if(snap.exists){
+      const d=snap.data();
+      if((d.updated||0)>(S.updated||0)){const ses=S.session;S=Object.assign(blank(),JSON.parse(JSON.stringify(d)));S.session=ses;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}
+      dbRef=ref;lastDb=JSON.stringify(Object.assign({},d));
+      if((S.updated||0)>(d.updated||0))pushDb();
+      $('sync').textContent='Progreso guardado en tu cuenta: lo ves en cualquier dispositivo.';
+    }else if(!snap.metadata?.fromCache){dbRef=ref;if(S.updated)pushDb();else $('sync').textContent='Progreso guardado en tu cuenta: lo ves en cualquier dispositivo.'}
+  }catch(e){}
+}
+
+/* ---------- render home ---------- */
+function render(){
+  S.best=Math.max(S.best||0,streak());
+  const nd=nextDay(),dd=doneDays().length,xp=totalXP(),ri=rankIdx(dd);
+  $('chips').innerHTML=`<span class="chip">Racha <b>${streak()}</b></span><span class="chip">XP <b>${xp}</b></span><span class="chip">Cumplidos <b>${dd}/28</b></span>`;
+  // mission
+  if(nd){
+    const b=BLOCKS[PLAN[nd-1]],w=weekOf(nd),wi=Math.floor((nd-1)/7)+1;
+    const ex=exercisesFor(nd);
+    const doneToday=doneDays().some(d=>S.days[d].date===today());
+    $('mission').innerHTML=`<div class="mtag">${doneToday?'Misión de hoy cumplida · próxima misión':'Misión de hoy'} · Semana ${wi}, ${w.name}</div>
+      <div class="mday">Día ${String(nd).padStart(2,'0')}</div>
+      <div class="mblock">${b.n} <span style="color:var(--dim);font-weight:600">· ${b.s}</span></div>
+      <div class="presc"><span>3 series × ${w.lo}–${w.hi}${wi===4?'+':''} reps</span>${ex.some(k=>EX[k].time)?`<span>Tiempo: ${w.tTxt}</span>`:''}<span>Descanso ${w.rest} s</span></div>
+      <ul class="exlist">${ex.map((k,i)=>`<li><i>${i+1}</i><span>${EX[k].n}${EX[k].time?` <span class="small">· ${w.tTxt}</span>`:''}${k==='row'?' <span class="small">· opcional</span>':''}</span></li>`).join('')}</ul>
+      ${S.yoga!==false?`<div class="small" style="margin:-8px 0 18px">Vuelta a la calma: ${yogaOf(nd).map(k=>YP[k].n).join(' · ')}</div>`:''}
+      <div class="mact"><button class="btn" id="go">${S.session&&S.session.day===nd?'Continuar misión':'Iniciar misión'}</button>${RESTOK.includes(nd)?'<button class="ghost" id="restBtn">Descanso activo: yoga en silla</button>':''}</div>`;
+    $('go').onclick=()=>startSession(nd);
+    if($('restBtn'))$('restBtn').onclick=()=>startRestYoga(nd);
+  }else{
+    $('mission').innerHTML=`<div class="mtag">Campaña completa</div><div class="mday">28/28</div><div class="mblock">Misión cumplida, ${RANKS[ri][0].toLowerCase()}.</div><p>Completaste el plan entero. Podés reiniciar la campaña desde Ajustes y superar tus récords.</p>`;
+  }
+  // rank
+  const nx=RANKS[ri+1];
+  const prev=RANKS[ri][1];
+  const pct=nx?Math.round((dd-prev)/(nx[1]-prev)*100):100;
+  $('rank').innerHTML=`${insignia(ri)}<div class="small">Tu grado</div><div class="rname">${RANKS[ri][0]}</div>
+    <div class="bar"><div style="width:${pct}%"></div></div>
+    <div class="small">${nx?`${nx[1]-dd} ${nx[1]-dd===1?'misión':'misiones'} para ascender a <b style="color:var(--ink)">${nx[0]}</b>`:'Grado máximo alcanzado'}</div>
+    <div class="kpis"><div><b>${streak()}</b><span>racha actual</span></div><div><b>${S.best||0}</b><span>mejor racha</span></div><div><b>${xp}</b><span>XP</span></div></div>`;
+  // weeks
+  $('weeks').innerHTML=WEEKS.map((w,wi)=>`<div class="wk"><h3>Semana ${wi+1} · ${w.name}<span>3 × ${w.lo}–${w.hi}${wi===3?'+':''} · ${w.tTxt} · descanso ${w.rest} s</span></h3><div class="days">${
+    [1,2,3,4,5,6,7].map(j=>{const d=wi*7+j,info=S.days[d],b=PLAN[d-1];
+      const cls=['day',info?.done?(info.rest?'done rest':'done'):'',d===nd?'next':''].join(' ');
+      return `<button class="${cls}" data-d="${d}" aria-label="Día ${d}, ${BLOCKS[b].n}${info?.done?', cumplido':''}"><span class="n">${d}</span>${info?.done?CHECK:icon(b)}<span class="b">${info?.rest?'Descanso':BLOCKS[b].n}</span></button>`}).join('')
+  }</div></div>`).join('');
+  document.querySelectorAll('.day').forEach(el=>el.onclick=()=>daySheet(+el.dataset.d));
+  // chart
+  const vals=Array.from({length:28},(_,i)=>sumReps(i+1)+Math.round(sumTime(i+1)/3));
+  const mx=Math.max(60,...vals);
+  $('chart').innerHTML=vals.map((v,i)=>`<div class="${v?'on':''}" style="height:${v?Math.max(4,v/mx*100):2}%" title="Día ${i+1}: ${sumReps(i+1)} reps, ${sumTime(i+1)} s"></div>`).join('');
+  $('totReps').textContent=allReps();
+  $('totTime').textContent=Math.round(doneDays().reduce((a,d)=>a+sumTime(d),0)/60);
+  // records
+  $('recs').innerHTML=Object.keys(EX).filter(k=>k!=='row'||S.equip||S.pb.row).map(k=>`<div class="rec"><span>${EX[k].n}</span><b>${S.pb[k]?S.pb[k]+(EX[k].time?' s':' reps'):'—'}</b></div>`).join('');
+  // medals
+  $('medals').innerHTML=MEDALS.map(m=>`<div class="medal ${m.ok()?'':'off'}">${medalSvg(m.c,m.g)}<b>${m.n}</b><span>${m.d}</span></div>`).join('');
+  // toggles
+  $('tEquip').setAttribute('aria-pressed',!!S.equip);$('tWarm').setAttribute('aria-pressed',S.warm!==false);$('tYoga').setAttribute('aria-pressed',S.yoga!==false);$('tSound').setAttribute('aria-pressed',S.sound!==false);
+}
+
+/* ---------- audio ---------- */
+let AC=null;
+function unlockAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+function beep(f=880,dur=.15,when=0){if(S.sound===false||!AC)return;try{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='square';g.gain.value=.08;o.connect(g);g.connect(AC.destination);const t=AC.currentTime+when;o.start(t);o.stop(t+dur)}catch(e){}}
+const endBeep=()=>{beep(660,.12,0);beep(660,.12,.25);beep(990,.35,.5);try{navigator.vibrate?.([200,100,200])}catch(e){}};
+let wake=null;
+async function keepAwake(on){try{if(on&&navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request('screen')}else if(!on&&wake){await wake.release();wake=null}}catch(e){}}
+
+/* ---------- session ---------- */
+let tick=null;
+const ov=$('ov');
+function startSession(d){
+  unlockAudio();
+  if(!S.session||S.session.day!==d){
+    const ex=exercisesFor(d);
+    S.session={day:d,ex,i:0,s:0,phase:S.warm!==false?'warm':'ready',endAt:0,log:{},val:weekOf(d).lo,q:0};
+  }
+  save();openOv();
+}
+function openOv(){ov.classList.add('show');document.body.style.overflow='hidden';keepAwake(true);drawSession();clearInterval(tick);tick=setInterval(onTick,250)}
+function closeOv(){ov.classList.remove('show');document.body.style.overflow='';clearInterval(tick);keepAwake(false);render()}
+const fmt=s=>s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):String(s);
+function ring(left,total,label,sub){
+  const C=2*Math.PI*90,p=Math.max(0,Math.min(1,left/total));
+  return `<div class="ring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="#273120" stroke-width="14"/><circle id="rg" cx="100" cy="100" r="90" fill="none" stroke="var(--acc)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><div class="t"><b id="rt">${fmt(Math.ceil(left))}</b><span class="small">${sub}</span></div></div>`;
+}
+function progressBar(se){
+  const tot=se.ex.length*3,cur=se.i*3+se.s;
+  return `<div class="prog">${Array.from({length:tot},(_,k)=>`<div class="${k<cur?'d':k===cur&&se.phase!=='done'?'c':''}"></div>`).join('')}</div>`;
+}
+function drawSession(){
+  const se=S.session;if(!se){closeOv();return}
+  const w=weekOf(se.day),b=BLOCKS[PLAN[se.day-1]];
+  const k=se.ex[se.i],E=EX[k];
+  let top=`<div class="ovtop"><div><div class="cond" style="font-weight:800;font-size:20px">Día ${se.day} · ${b.n}</div><div class="small">Semana ${Math.floor((se.day-1)/7)+1} · ${w.name}</div></div>${se.phase==='done'?'':'<button class="ghost" id="xit">Pausar</button>'}</div>`;
+  let body='';
+  if(se.phase==='warm'){
+    const running=se.endAt>0;
+    body=`<div class="phase">Calentamiento · 5 minutos</div><div class="exname">Movilidad articular</div>
+     ${running?ring((se.endAt-Date.now())/1000,300,'','restante'):''}
+     <ul class="mob">${MOB.map(m=>`<li>${m}</li>`).join('')}</ul>
+     <div class="row">${running?'':'<button class="btn" id="wgo">Empezar 5:00</button>'}<button class="ghost" id="wskip">${running?'Listo, a entrenar':'Saltar calentamiento'}</button></div>`;
+  }else if(se.phase==='ready'||se.phase==='work'){
+    const pips=`<div class="pips">${[0,1,2].map(j=>`<span class="${j<se.s?'d':j===se.s?'c':''}"></span>`).join('')}</div>`;
+    const head=`<div class="phase">Ejercicio ${se.i+1} de ${se.ex.length} · Serie ${se.s+1} de 3</div><div class="exname">${E.n}</div>${pips}<div class="cue">${E.c}</div>`;
+    if(E.time){
+      if(se.phase==='ready')body=`${head}<div class="reps">${w.t}<span style="font-size:.3em"> s</span></div><div class="small">Objetivo ${w.tTxt}</div><div class="row"><button class="ghost" id="tminus">−5 s</button><button class="ghost" id="tplus">+5 s</button></div><button class="btn wide" id="wstart">Iniciar ${se.dur||w.t} s</button>`;
+      else body=`${head}${ring((se.endAt-Date.now())/1000,se.dur,'','¡Aguantá!')}<button class="ghost" id="wend">Terminé antes</button>`;
+    }else{
+      body=`${head}<div class="small">Objetivo ${w.lo}–${w.hi}${w===WEEKS[3]?'+':''} reps${S.pb[k]?` · tu récord ${S.pb[k]}`:''}</div>
+       <div class="stepper"><button id="mn" aria-label="Menos">−</button><div class="reps" id="rv">${se.val}</div><button id="pl" aria-label="Más">+</button></div>
+       <button class="btn wide" id="sdone">Serie completada</button>`;
+    }
+  }else if(se.phase==='rest'){
+    const nk=se.ex[se.i];
+    body=`<div class="phase">Descanso</div>${ring((se.endAt-Date.now())/1000,w.rest,'','segundos')}
+     <div class="quote">${LINES[se.q%LINES.length]}</div>
+     <div class="small">Sigue: <b style="color:var(--ink)">${EX[nk].n}</b> · serie ${se.s+1} de 3</div>
+     <div class="row"><button class="ghost" id="r15">+15 s</button><button class="btn" id="rskip">Saltar descanso</button></div>`;
+  }else if(se.phase==='yoga'){
+    const pk=se.yq[se.yi],P=YP[pk],run=se.endAt>0;
+    body=`<div class="phase">${se.rest?'Descanso activo':'Vuelta a la calma'} · yoga en silla · postura ${se.yi+1} de ${se.yq.length}</div>
+     <div class="exname">${P.n}</div><div class="cue">${P.c}</div>
+     ${run?ring((se.endAt-Date.now())/1000,YSEC,'','respirá'):`<div class="small">${se.yq.length} posturas × ${YSEC} s, pasan solas. Buscá una silla firme sin ruedas.</div>`}
+     ${se.yi+1<se.yq.length?`<div class="small">Sigue: <b style="color:var(--ink)">${YP[se.yq[se.yi+1]].n}</b></div>`:''}
+     <div class="row">${run?'<button class="ghost" id="ynext">Siguiente postura</button>':'<button class="btn wide" id="ygo">Empezar</button>'}<button class="ghost" id="yskip">${se.rest?'Terminar':'Saltar yoga'}</button></div>`;
+  }else if(se.phase==='done'){
+    body=summary();
+  }
+  ov.innerHTML=top+(se.phase==='done'?'':progressBar(se))+`<div class="stage">${body}</div>`;
+  bindSession();
+}
+function bindSession(){
+  const se=S.session,w=weekOf(se.day);
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  on('xit',()=>{save();closeOv()});
+  on('wgo',()=>{unlockAudio();se.endAt=Date.now()+300000;save();drawSession()});
+  on('wskip',()=>{se.phase='ready';se.endAt=0;save();drawSession()});
+  on('mn',()=>{se.val=Math.max(0,se.val-1);$('rv').textContent=se.val});
+  on('pl',()=>{se.val++;$('rv').textContent=se.val});
+  on('sdone',()=>logSet(se.val));
+  on('tminus',()=>{se.dur=Math.max(10,(se.dur||w.t)-5);drawSession()});
+  on('tplus',()=>{se.dur=(se.dur||w.t)+5;drawSession()});
+  on('wstart',()=>{unlockAudio();se.dur=se.dur||w.t;se.phase='work';se.endAt=Date.now()+se.dur*1000;save();drawSession()});
+  on('wend',()=>{logSet(Math.max(0,Math.round(se.dur-(se.endAt-Date.now())/1000)))});
+  on('r15',()=>{se.endAt+=15000;save();onTick()});
+  on('rskip',()=>toReady());
+  on('ygo',()=>{unlockAudio();se.endAt=Date.now()+YSEC*1000;save();drawSession()});
+  on('ynext',()=>yogaNext());
+  on('yskip',()=>finish());
+  on('fin',()=>{S.session=null;save();closeOv();window.scrollTo({top:0})});
+}
+function toYoga(){const se=S.session;se.phase='yoga';se.yq=yogaOf(se.day);se.yi=0;se.endAt=0;save();drawSession()}
+function startRestYoga(d){
+  unlockAudio();
+  const q=yogaOf(d);
+  S.session={day:d,ex:[],i:0,s:0,phase:'yoga',endAt:0,log:{},val:0,q:0,rest:true,yq:[...q,...q],yi:0};
+  save();openOv();
+}
+function logSet(v){
+  const se=S.session,k=se.ex[se.i];
+  (se.log[k]=se.log[k]||[])[se.s]=v;
+  se.s++;
+  if(se.s>=3){se.s=0;se.i++}
+  if(se.i>=se.ex.length){if(S.yoga!==false)toYoga();else finish();return}
+  se.phase='rest';se.q++;se.endAt=Date.now()+weekOf(se.day).rest*1000;
+  save();drawSession();
+}
+function yogaNext(){
+  const se=S.session;se.yi++;
+  if(se.yi>=se.yq.length){se.yogaDone=true;finish();return}
+  se.endAt=Date.now()+YSEC*1000;save();drawSession();
+}
+function toReady(){
+  const se=S.session,w=weekOf(se.day),k=se.ex[se.i];
+  se.phase='ready';se.endAt=0;
+  const prev=se.log[k]?.[se.s-1];
+  se.val=prev!=null?prev:Math.max(w.lo,0);
+  if(EX[k].time)se.dur=se.log[k]?.[se.s-1]?Math.max(w.t,se.log[k][se.s-1]):w.t;
+  save();drawSession();
+}
+function onTick(){
+  const se=S.session;if(!se)return;
+  if(!se.endAt||!['warm','work','rest','yoga'].includes(se.phase))return;
+  const left=(se.endAt-Date.now())/1000;
+  const tot=se.phase==='yoga'?YSEC:se.phase==='warm'?300:se.phase==='work'?se.dur:weekOf(se.day).rest;
+  const rt=$('rt'),rg=$('rg');
+  if(rt)rt.textContent=fmt(Math.max(0,Math.ceil(left)));
+  if(rg){const C=2*Math.PI*90;rg.setAttribute('stroke-dashoffset',C*(1-Math.max(0,Math.min(1,left/tot))))}
+  const sec=Math.ceil(left);
+  if(sec<=3&&sec>=1&&se._b!==sec){se._b=sec;beep(520,.08)}
+  if(left<=0){
+    se._b=0;endBeep();
+    if(se.phase==='warm'){se.phase='ready';se.endAt=0;save();drawSession()}
+    else if(se.phase==='work')logSet(se.dur);
+    else if(se.phase==='yoga')yogaNext();
+    else toReady();
+  }
+}
+let lastResult=null;
+function finish(){
+  const se=S.session,d=se.day,w=weekOf(d);
+  const beforeRank=rankIdx(doneDays().length);
+  const beforeMedals=new Set(MEDALS.filter(m=>m.ok()).map(m=>m.id));
+  const yb=se.yogaDone?15:0;let xp,top=false;
+  if(se.rest){xp=30+yb;S.days[d]={done:true,rest:true,date:today(),log:{},xp,top:false,yoga:!!se.yogaDone}}
+  else{
+    let sets=0;top=true;
+    Object.keys(se.log).forEach(k=>{se.log[k].forEach(v=>{sets++;if(EX[k].time?v<w.t:v<w.hi)top=false;if(v>(S.pb[k]||0))S.pb[k]=v})});
+    xp=sets*10+50+(top?25:0)+yb;
+    S.days[d]={done:true,date:today(),log:se.log,xp,top,yoga:!!se.yogaDone};
+  }
+  S.best=Math.max(S.best||0,streak());
+  const ar=rankIdx(doneDays().length);
+  const nm=MEDALS.filter(m=>m.ok()&&!beforeMedals.has(m.id));
+  lastResult={xp,top,yoga:!!se.yogaDone,rest:!!se.rest,reps:sumReps(d),time:sumTime(d),rankUp:ar>beforeRank?ar:-1,medals:nm.map(m=>m.n)};
+  se.phase='done';save();drawSession();endBeep();
+}
+function summary(){
+  const r=lastResult||{xp:S.days[S.session.day]?.xp||0,reps:sumReps(S.session.day),time:sumTime(S.session.day),rankUp:-1,medals:[]};
+  const ri=rankIdx(doneDays().length);
+  return `<div class="phase">Misión cumplida</div>
+   <div class="pop" style="width:min(150px,40vw)">${insignia(r.rankUp>=0?r.rankUp:ri)}</div>
+   <div class="exname">${r.rankUp>=0?'¡Ascenso a '+RANKS[r.rankUp][0]+'!':(r.rest?'Descanso activo cumplido':'Día '+S.session.day+' cumplido')}</div>
+   ${r.top?'<div class="quote" style="color:var(--acc)">Todas las series al tope del rango. +25 XP</div>':''}
+   ${r.yoga?'<div class="small">Vuelta a la calma completa. +15 XP</div>':''}
+   <div class="sum"><div><b>+${r.xp}</b><span>XP</span></div><div><b>${r.reps}</b><span>reps</span></div><div><b>${r.time}</b><span>segundos</span></div></div>
+   ${r.medals.length?`<div class="newm"><b>Medalla nueva:</b> ${r.medals.join(', ')}</div>`:''}
+   <div class="small">${nextDay()?`Próxima misión: día ${nextDay()}, ${BLOCKS[PLAN[nextDay()-1]].n.toLowerCase()}.`:'Completaste la campaña de 28 días.'}</div>
+   <button class="btn wide" id="fin">Volver a la base</button>`;
+}
+function markRest(d){
+  const before=rankIdx(doneDays().length);
+  S.days[d]={done:true,rest:true,date:today(),log:{},xp:30,top:false};
+  if(S.session?.day===d)S.session=null;
+  save();render();
+  const a=rankIdx(doneDays().length);
+  toast(a>before?'Descanso registrado. ¡Ascenso a '+RANKS[a][0]+'!':'Descanso activo registrado. +30 XP');
+}
+function daySheet(d){
+  const info=S.days[d],b=BLOCKS[PLAN[d-1]],w=weekOf(d);
+  let rows='';
+  if(info?.done&&!info.rest)rows=`<table>${Object.keys(info.log).map(k=>`<tr><td>${EX[k].n}</td><td>${info.log[k].join(' · ')}${EX[k].time?' s':''}</td></tr>`).join('')}</table>`;
+  ov.innerHTML=`<div class="ovtop"><div class="cond" style="font-weight:800;font-size:20px">Día ${d} · ${b.n}</div><button class="ghost" id="xc">Cerrar</button></div>
+   <div class="stage"><div class="exname">${info?.done?(info.rest?'Descanso activo':'Cumplido'):'Pendiente'}</div>
+   <div class="small">Semana ${Math.floor((d-1)/7)+1} · ${w.name} · 3 × ${w.lo}–${w.hi} · ${w.tTxt}${info?.date?' · registrado el '+info.date.split('-').reverse().join('/'):''}</div>
+   ${info?.yoga?'<div class="small">Yoga en silla completado</div>':''}
+   <div class="sheet">${rows||`<ul class="mob">${exercisesFor(d).map(k=>`<li>${EX[k].n}</li>`).join('')}</ul>`}</div>
+   <div class="row">${info?.done?'<button class="ghost" id="undo">Desmarcar día</button>':'<button class="btn" id="dgo">Entrenar este día</button>'}${!info?.done&&RESTOK.includes(d)?'<button class="ghost" id="drest">Descanso activo: yoga</button><button class="ghost" id="drest2">Descanso total</button>':''}</div></div>`;
+  ov.classList.add('show');document.body.style.overflow='hidden';
+  $('xc').onclick=()=>{ov.classList.remove('show');document.body.style.overflow=''};
+  if($('undo'))$('undo').onclick=()=>{delete S.days[d];save();ov.classList.remove('show');document.body.style.overflow='';render();toast('Día '+d+' desmarcado')};
+  if($('dgo'))$('dgo').onclick=()=>{if(S.session&&S.session.day!==d)S.session=null;startSession(d)};
+  if($('drest'))$('drest').onclick=()=>startRestYoga(d);
+  if($('drest2'))$('drest2').onclick=()=>{ov.classList.remove('show');document.body.style.overflow='';markRest(d)};
+}
+let tt=null;
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2600)}
+
+/* ---------- settings ---------- */
+$('tEquip').onclick=()=>{S.equip=!S.equip;if(S.session&&!Object.keys(S.session.log).length)S.session=null;save();render()};
+$('tWarm').onclick=()=>{S.warm=S.warm===false;save();render()};
+$('tYoga').onclick=()=>{S.yoga=S.yoga===false;save();render()};
+$('tSound').onclick=()=>{S.sound=S.sound===false;unlockAudio();save();render();if(S.sound)beep()};
+let armed=false;
+$('reset').onclick=()=>{
+  if(!armed){armed=true;$('reset').textContent='Tocá otra vez para confirmar';$('reset').style.borderColor='var(--acc)';setTimeout(()=>{armed=false;$('reset').textContent='Reiniciar';$('reset').style.borderColor=''},4000);return}
+  armed=false;const keep={equip:S.equip,warm:S.warm,sound:S.sound};S=Object.assign(blank(),keep);save();render();$('reset').textContent='Reiniciar';$('reset').style.borderColor='';toast('Campaña reiniciada');
+};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ov.classList.contains('show')&&S.session){onTick();if(!wake)keepAwake(true)}});
+
+window.claude?.hot?.snapshot?.(()=>S);
+$('bkCopy').onclick=async()=>{
+  const txt=JSON.stringify(Object.assign({},S,{session:null}));
+  try{await navigator.clipboard.writeText(txt);toast('Respaldo copiado. Pegalo en Notas para guardarlo.')}
+  catch(e){showBackup(txt)}
+};
+function showBackup(txt){
+  ov.innerHTML=`<div class="ovtop"><div class="cond" style="font-weight:800;font-size:20px">${txt?'Tu respaldo':'Restaurar progreso'}</div><button class="ghost" id="bx">Cerrar</button></div>
+   <div class="stage"><div class="small">${txt?'Seleccioná todo y copialo.':'Pegá acá el respaldo que copiaste. Reemplaza el progreso actual.'}</div>
+   <textarea id="bkTxt" style="width:100%;min-height:200px;font:16px/1.4 monospace;background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px" ${txt?'readonly':''}></textarea>
+   ${txt?'':'<button class="btn wide" id="bkDo">Restaurar</button>'}</div>`;
+  $('bkTxt').value=txt||'';
+  ov.classList.add('show');document.body.style.overflow='hidden';
+  const close=()=>{ov.classList.remove('show');document.body.style.overflow=''};
+  $('bx').onclick=close;
+  if($('bkDo'))$('bkDo').onclick=()=>{
+    try{const d=JSON.parse($('bkTxt').value.trim());if(!d||typeof d.days!=='object')throw 0;
+      S=Object.assign(blank(),d,{session:null});save();close();render();toast('Progreso restaurado: '+doneDays().length+' días cumplidos')}
+    catch(e){toast('Ese texto no es un respaldo válido')}
+  };
+}
+$('bkRest').onclick=()=>showBackup('');
+const boot=d=>{if(d&&d.days)S=Object.assign(blank(),d);render();if(S.session&&S.session.phase!=='done')toast('Tenés una misión en curso: tocá Continuar');else if(S.session)S.session=null;initDb()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
