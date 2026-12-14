@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Calistenia militar 28 días</title>
-<meta name="claude:search" content="App de entrenamiento de calistenia militar de 28 días para el teléfono: muestra la misión del día, guía cada serie con temporizadores de trabajo y descanso, y registra repeticiones. Cierra cada misión con posturas de yoga en silla. Suma experiencia, sube de rango desde Recluta hasta Coronel y desbloquea medallas. Permite copiar y restaurar un respaldo del progreso. Estética militar oscura en verde oliva con letras de esténcil, al estilo de un rastreador de hábitos o plan de entrenamiento.">
+<meta name="claude:search" content="App de entrenamiento de calistenia militar de 28 días para el teléfono: muestra la misión del día, guía cada serie con temporizadores de trabajo y descanso, y registra repeticiones. Cierra cada misión con posturas de yoga en silla. Suma experiencia, sube de rango desde Recluta hasta Coronel y desbloquea medallas. Permite copiar y restaurar un respaldo del progreso. Estética militar oscura en verde oliva con letras de esténcil, con figuras animadas que muestran cada ejercicio y enlaces a videos de ejemplo, al estilo de un rastreador de hábitos o plan de entrenamiento.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -151,6 +151,11 @@ footer{color:var(--dim);font-size:13px}
 .sheet td{padding:6px 4px;border-bottom:1px solid var(--line)}
 .sheet td:last-child{text-align:right;font-weight:700}
 #toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;z-index:60;display:none;max-width:90vw;text-align:center}
+svg.fig{width:min(320px,82vw);height:auto;display:block;margin:0 auto}
+.vid{color:var(--acc);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 6px}
+.vid:focus-visible{outline:3px solid var(--acc);border-radius:8px}
+.exlist button{background:none;padding:0;min-height:36px;text-align:left;display:flex;gap:10px;align-items:baseline;width:100%;border-radius:8px}
+.exlist .see{margin-left:auto;color:var(--acc);font-size:14px;font-weight:700;flex:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -324,6 +329,63 @@ const icon=b=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentC
 const CHECK=`<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6" fill="none" stroke="#ece5c8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function medalSvg(c,glyph){return `<svg viewBox="0 0 54 64" aria-hidden="true"><path d="M14 0h10l6 18H20zM30 0h10l-6 18H24z" fill="${c[1]}"/><circle cx="27" cy="40" r="20" fill="${c[0]}"/><circle cx="27" cy="40" r="15" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="2"/><text x="27" y="47" text-anchor="middle" font-family="Black Ops One" font-size="${glyph.length>2?13:19}" fill="#1a1a10">${glyph}</text></svg>`}
 
+/* ---------- exercise demos ---------- */
+const FIG={
+ push:{p:[{h:[166,74],n:[150,82],p:[96,98],e1:[150,99],w1:[150,116],k1:[68,107],f1:[40,114],t1:[36,117]},{h:[166,96],n:[150,102],p:[96,108],e1:[134,96],w1:[150,116],k1:[68,111],f1:[40,114],t1:[36,117]}]},
+ diam:{p:[{h:[164,74],n:[148,82],p:[96,98],e1:[142,99],w1:[140,116],k1:[68,107],f1:[40,114],t1:[36,117]},{h:[164,96],n:[148,102],p:[96,108],e1:[124,98],w1:[140,116],k1:[68,111],f1:[40,114],t1:[36,117]}]},
+ dips:{prop:'chair',p:[{h:[146,36],n:[150,48],e1:[153,64],w1:[154,80],p:[140,82],k1:[110,80],f1:[104,114],t1:[114,117]},{h:[144,58],n:[148,70],e1:[170,72],w1:[154,80],p:[138,102],k1:[106,96],f1:[104,114],t1:[114,117]}]},
+ row:{prop:'bar',p:[{h:[114,32],n:[110,44],e1:[110,28],w1:[110,10],p:[110,80],k1:[104,100],f1:[118,110]},{h:[114,8],n:[110,22],e1:[96,24],w1:[110,10],p:[110,58],k1:[106,80],f1:[120,90]}]},
+ sq:{p:[{h:[112,20],n:[110,32],e1:[110,50],w1:[112,68],p:[110,68],k1:[111,92],f1:[110,114],t1:[122,116]},{h:[132,54],n:[124,64],e1:[141,66],w1:[158,66],p:[104,96],k1:[128,98],f1:[110,114],t1:[122,116]}]},
+ lun:{p:[{h:[112,20],n:[110,32],e1:[102,48],w1:[108,66],p:[110,68],k1:[112,92],f1:[112,114],t1:[122,116],k2:[108,92],f2:[108,114],t2:[118,116]},{h:[116,44],n:[114,56],e1:[104,72],w1:[110,88],p:[114,92],k1:[138,94],f1:[140,114],t1:[150,116],k2:[100,112],f2:[80,110],t2:[90,116]}]},
+ calf:{p:[{h:[112,20],n:[110,32],e1:[110,50],w1:[112,68],p:[110,68],k1:[111,92],f1:[110,113],t1:[122,116]},{h:[112,11],n:[110,23],e1:[110,41],w1:[112,59],p:[110,59],k1:[111,83],f1:[112,104],t1:[122,116]}]},
+ plank:{p:[{h:[164,80],n:[150,86],e1:[150,112],w1:[170,114],p:[96,100],k1:[68,108],f1:[40,114],t1:[36,117]},{h:[164,78],n:[150,85],e1:[150,112],w1:[170,114],p:[96,98],k1:[68,107],f1:[40,114],t1:[36,117]}]},
+ legs:{p:[{h:[40,106],n:[54,110],e1:[72,114],w1:[90,115],p:[100,112],k1:[124,108],f1:[148,104],t1:[150,96]},{h:[40,106],n:[54,110],e1:[72,114],w1:[90,115],p:[100,112],k1:[104,88],f1:[106,64],t1:[114,62]}]},
+ bike:{p:[{h:[46,92],n:[58,102],e1:[66,84],w1:[48,86],p:[100,112],k1:[104,88],f1:[124,94],t1:[130,90],k2:[124,106],f2:[148,100],t2:[150,92]},{h:[48,90],n:[60,100],e1:[66,82],w1:[48,84],p:[100,112],k1:[124,106],f1:[148,100],t1:[150,92],k2:[104,88],f2:[124,94],t2:[130,90]}]},
+ burp:{p:[{h:[112,20],n:[110,32],e1:[110,50],w1:[112,68],p:[110,68],k1:[111,92],f1:[110,114],t1:[122,116]},{h:[136,68],n:[128,78],e1:[130,96],w1:[132,116],p:[104,98],k1:[124,94],f1:[110,114],t1:[120,116]},{h:[166,76],n:[150,84],e1:[150,100],w1:[150,116],p:[100,98],k1:[74,106],f1:[50,114],t1:[46,117]},{h:[136,68],n:[128,78],e1:[130,96],w1:[132,116],p:[104,98],k1:[124,94],f1:[110,114],t1:[120,116]},{h:[112,6],n:[110,18],e1:[112,2],w1:[116,-12],p:[110,54],k1:[111,78],f1:[110,100],t1:[118,106]}]},
+ jj:{front:1,p:[{h:[110,20],n:[110,32],p:[110,68],e1:[100,50],w1:[98,68],e2:[120,50],w2:[122,68],k1:[106,92],f1:[104,114],k2:[114,92],f2:[116,114]},{h:[110,16],n:[110,28],p:[110,64],e1:[96,16],w1:[88,0],e2:[124,16],w2:[132,0],k1:[98,88],f1:[88,110],k2:[122,88],f2:[132,110]}]},
+ mc:{p:[{h:[166,76],n:[150,84],e1:[150,100],w1:[150,116],p:[100,98],k1:[122,104],f1:[104,114],t1:[112,117],k2:[76,106],f2:[52,114],t2:[48,117]},{h:[166,76],n:[150,84],e1:[150,100],w1:[150,116],p:[100,98],k1:[76,106],f1:[52,114],t1:[48,117],k2:[122,104],f2:[104,114],t2:[112,117]}]}
+};
+const VQ={push:'flexiones de brazos técnica correcta',diam:'flexiones diamante técnica',dips:'fondos en silla tríceps técnica',row:'dominadas o remo invertido en casa técnica',sq:'sentadilla peso corporal técnica correcta',lun:'estocadas alternadas técnica',calf:'elevación de talones gemelos de pie',plank:'plancha abdominal técnica correcta',legs:'elevaciones de piernas acostado abdominales',bike:'abdominales bicicleta técnica',burp:'burpees técnica correcta',jj:'jumping jacks saltos de tijera',mc:'escaladores mountain climbers técnica'};
+const vidUrl=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+const vidLink=q=>`<a class="vid" href="${vidUrl(q)}" target="_blank" rel="noopener"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" rx="4" fill="currentColor"/><path d="M9 4.5v7l6-3.5z" fill="#141910"/></svg>Ver video de ejemplo</a>`;
+const FAR=['e','w','k','f','t'];
+FIG_FILL:{for(const k in FIG){FIG[k].p=FIG[k].p.map(q=>{const o=Object.assign({},q);if(!FIG[k].front)FAR.forEach(j=>{if(!o[j+'2']&&o[j+'1'])o[j+'2']=[o[j+'1'][0]-5,o[j+'1'][1]+1]});return o})}}
+const figSVG=k=>FIG[k]?`<svg class="fig" data-ex="${k}" viewBox="0 -16 220 140" role="img" aria-label="Demostración: ${EX[k].n}">${figProp(FIG[k].prop)}<g></g></svg>`:'';
+function figProp(t){
+  let s='<line x1="8" y1="119" x2="212" y2="119" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>';
+  if(t==='chair')s+='<g stroke="var(--olive)" stroke-width="5" stroke-linecap="round"><line x1="152" y1="83" x2="200" y2="83"/><line x1="156" y1="86" x2="156" y2="118"/><line x1="196" y1="86" x2="196" y2="118"/><line x1="198" y1="83" x2="198" y2="44"/></g>';
+  if(t==='bar')s+='<g stroke="var(--olive)" stroke-linecap="round"><line x1="76" y1="10" x2="76" y2="118" stroke-width="4"/><line x1="144" y1="10" x2="144" y2="118" stroke-width="4"/><line x1="70" y1="10" x2="150" y2="10" stroke-width="6"/></g>';
+  return s;
+}
+const ln=(a,b,c,w)=>a&&b?`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`:'';
+function figPose(q,front){
+  const far=front?'var(--ink)':'#7f8a66',ink='var(--ink)';
+  return ln(q.n,q.e2,far,7)+ln(q.e2,q.w2,far,7)+ln(q.p,q.k2,far,8)+ln(q.k2,q.f2,far,8)+ln(q.f2,q.t2,far,6)
+   +ln(q.n,q.p,ink,9)+ln(q.p,q.k1,ink,8)+ln(q.k1,q.f1,ink,8)+ln(q.f1,q.t1,ink,6)+ln(q.n,q.e1,ink,7)+ln(q.e1,q.w1,ink,7)
+   +`<circle cx="${q.h[0].toFixed(1)}" cy="${q.h[1].toFixed(1)}" r="9.5" fill="var(--acc)"/>`;
+}
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+function figFrame(now){
+  const figs=document.querySelectorAll('svg.fig');
+  figs.forEach(sv=>{
+    const F=FIG[sv.dataset.ex];if(!F)return;
+    const P=F.p,n=P.length,D=1200,t=now%(D*n),i=Math.floor(t/D),l=(t%D)/D;
+    let u=RM.matches?0:(l<.3?0:(l-.3)/.7);u=u<.5?2*u*u:1-((-2*u+2)**2)/2;
+    const a=P[i],b=P[(i+1)%n],q={};
+    for(const key in a){const B=b[key]||a[key];q[key]=[a[key][0]+(B[0]-a[key][0])*u,a[key][1]+(B[1]-a[key][1])*u]}
+    sv.lastElementChild.innerHTML=figPose(q,F.front);
+  });
+  requestAnimationFrame(figFrame);
+}
+requestAnimationFrame(figFrame);
+function demo(k){
+  const E=EX[k];
+  ov.innerHTML=`<div class="ovtop"><div class="cond" style="font-weight:800;font-size:20px">Cómo se hace</div><button class="ghost" id="dx">Cerrar</button></div>
+   <div class="stage">${figSVG(k)}<div class="exname">${E.n}</div><div class="cue">${E.c}</div>${vidLink(VQ[k])}</div>`;
+  ov.classList.add('show');document.body.style.overflow='hidden';
+  $('dx').onclick=()=>{ov.classList.remove('show');document.body.style.overflow=''};
+}
+
 /* ---------- medals ---------- */
 const MEDALS=[
  {id:'m1',n:'Primera misión',d:'Completá el día 1',g:'1',c:['#d9b25a','#ff6a2b'],ok:()=>doneDays().length>=1},
@@ -392,10 +454,11 @@ function render(){
       <div class="mday">Día ${String(nd).padStart(2,'0')}</div>
       <div class="mblock">${b.n} <span style="color:var(--dim);font-weight:600">· ${b.s}</span></div>
       <div class="presc"><span>3 series × ${w.lo}–${w.hi}${wi===4?'+':''} reps</span>${ex.some(k=>EX[k].time)?`<span>Tiempo: ${w.tTxt}</span>`:''}<span>Descanso ${w.rest} s</span></div>
-      <ul class="exlist">${ex.map((k,i)=>`<li><i>${i+1}</i><span>${EX[k].n}${EX[k].time?` <span class="small">· ${w.tTxt}</span>`:''}${k==='row'?' <span class="small">· opcional</span>':''}</span></li>`).join('')}</ul>
+      <ul class="exlist">${ex.map((k,i)=>`<li><button data-k="${k}"><i>${i+1}</i><span>${EX[k].n}${EX[k].time?` <span class="small">· ${w.tTxt}</span>`:''}${k==='row'?' <span class="small">· opcional</span>':''}</span><span class="see">Ver cómo</span></button></li>`).join('')}</ul>
       ${S.yoga!==false?`<div class="small" style="margin:-8px 0 18px">Vuelta a la calma: ${yogaOf(nd).map(k=>YP[k].n).join(' · ')}</div>`:''}
       <div class="mact"><button class="btn" id="go">${S.session&&S.session.day===nd?'Continuar misión':'Iniciar misión'}</button>${RESTOK.includes(nd)?'<button class="ghost" id="restBtn">Descanso activo: yoga en silla</button>':''}</div>`;
     $('go').onclick=()=>startSession(nd);
+    document.querySelectorAll('.exlist button').forEach(b=>b.onclick=()=>demo(b.dataset.k));
     if($('restBtn'))$('restBtn').onclick=()=>startRestYoga(nd);
   }else{
     $('mission').innerHTML=`<div class="mtag">Campaña completa</div><div class="mday">28/28</div><div class="mblock">Misión cumplida, ${RANKS[ri][0].toLowerCase()}.</div><p>Completaste el plan entero. Podés reiniciar la campaña desde Ajustes y superar tus récords.</p>`;
@@ -473,7 +536,7 @@ function drawSession(){
      <div class="row">${running?'':'<button class="btn" id="wgo">Empezar 5:00</button>'}<button class="ghost" id="wskip">${running?'Listo, a entrenar':'Saltar calentamiento'}</button></div>`;
   }else if(se.phase==='ready'||se.phase==='work'){
     const pips=`<div class="pips">${[0,1,2].map(j=>`<span class="${j<se.s?'d':j===se.s?'c':''}"></span>`).join('')}</div>`;
-    const head=`<div class="phase">Ejercicio ${se.i+1} de ${se.ex.length} · Serie ${se.s+1} de 3</div><div class="exname">${E.n}</div>${pips}<div class="cue">${E.c}</div>`;
+    const head=`<div class="phase">Ejercicio ${se.i+1} de ${se.ex.length} · Serie ${se.s+1} de 3</div>${se.s===0&&se.phase==='ready'?figSVG(k):''}<div class="exname">${E.n}</div>${pips}<div class="cue">${E.c}</div>${se.s===0&&se.phase==='ready'?vidLink(VQ[k]):''}`;
     if(E.time){
       if(se.phase==='ready')body=`${head}<div class="reps">${w.t}<span style="font-size:.3em"> s</span></div><div class="small">Objetivo ${w.tTxt}</div><div class="row"><button class="ghost" id="tminus">−5 s</button><button class="ghost" id="tplus">+5 s</button></div><button class="btn wide" id="wstart">Iniciar ${se.dur||w.t} s</button>`;
       else body=`${head}${ring((se.endAt-Date.now())/1000,se.dur,'','¡Aguantá!')}<button class="ghost" id="wend">Terminé antes</button>`;
@@ -491,7 +554,7 @@ function drawSession(){
   }else if(se.phase==='yoga'){
     const pk=se.yq[se.yi],P=YP[pk],run=se.endAt>0;
     body=`<div class="phase">${se.rest?'Descanso activo':'Vuelta a la calma'} · yoga en silla · postura ${se.yi+1} de ${se.yq.length}</div>
-     <div class="exname">${P.n}</div><div class="cue">${P.c}</div>
+     <div class="exname">${P.n}</div><div class="cue">${P.c}</div>${run?'':vidLink(P.n+' yoga en silla')}
      ${run?ring((se.endAt-Date.now())/1000,YSEC,'','respirá'):`<div class="small">${se.yq.length} posturas × ${YSEC} s, pasan solas. Buscá una silla firme sin ruedas.</div>`}
      ${se.yi+1<se.yq.length?`<div class="small">Sigue: <b style="color:var(--ink)">${YP[se.yq[se.yi+1]].n}</b></div>`:''}
      <div class="row">${run?'<button class="ghost" id="ynext">Siguiente postura</button>':'<button class="btn wide" id="ygo">Empezar</button>'}<button class="ghost" id="yskip">${se.rest?'Terminar':'Saltar yoga'}</button></div>`;
