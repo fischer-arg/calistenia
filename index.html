@@ -221,7 +221,7 @@ svg.fig{width:min(320px,82vw);height:auto;display:block;margin:0 auto}
     <p><b>Puntos:</b> 10 por serie, 50 por misión cumplida, 25 extra si todas las series llegan al tope del rango y 15 por la vuelta a la calma. El descanso activo suma 30.</p>
   </div>
 </div></section>
-<footer class="band"><div class="wrap">Basado en el «Plan de Calistenia Militar · 28 Días». Si sentís dolor articular, cortá y consultá a un profesional. · Versión 4</div></footer>
+<footer class="band"><div class="wrap">Basado en el «Plan de Calistenia Militar · 28 Días». Si sentís dolor articular, cortá y consultá a un profesional. · Versión 5</div></footer>
 </main>
 
 <div id="ov" role="dialog" aria-modal="true"></div>
@@ -261,7 +261,7 @@ const PLAN=['sup','inf','core','full','sup','inf','core','full','sup','inf','cor
 const RESTOK=[7,14,21];
 const RANKS=[['Recluta',0],['Soldado',1],['Cabo',3],['Cabo primero',5],['Sargento',7],['Sargento primero',10],['Subteniente',13],['Teniente',16],['Teniente primero',19],['Capitán',22],['Mayor',25],['Coronel',28]];
 const LINES=['El dolor de hoy es la fuerza de mañana.','Nadie viene a hacerlo por vos. Serie siguiente.','Respirá. Recuperá. Volvé al frente.','La disciplina gana cuando la motivación se va.','Cada repetición es una orden cumplida.','Cansado no es terminado.','Lo difícil hoy, rutina en dos semanas.','Firme. Una serie más y avanzás de posición.'];
-const MOB=['Círculos de hombros, 30 s cada sentido','Rotaciones de cadera, 30 s cada sentido','Círculos de muñecas y flexión de dedos, 30 s','Balanceo de piernas adelante y al costado, 1 min','Sentadilla profunda sostenida, 30 s','Jumping jacks suaves, 1 min'];
+const MOB=[['Círculos de hombros','Hacia atrás; a mitad de tiempo cambiá de sentido',60],['Rotaciones de cadera','Manos en la cintura; a mitad de tiempo cambiá de sentido',60],['Círculos de muñecas y dedos','Abrí y cerrá las manos entre círculos',30],['Balanceo de piernas','Adelante y al costado; cambiá de pierna a mitad',60],['Sentadilla profunda sostenida','Talones apoyados, pecho arriba',30],['Jumping jacks suaves','Ritmo suave para subir pulsaciones',60]];
 const YP={
  mont:{n:'Montaña sentado',c:'Al borde de la silla, pies firmes, columna alta y hombros abajo. Respirá lento por la nariz.'},
  homb:{n:'Círculos de hombros',c:'Círculos amplios hacia atrás; a mitad de tiempo, hacia adelante.'},
@@ -529,11 +529,15 @@ function drawSession(){
   let top=`<div class="ovtop"><div><div class="cond" style="font-weight:800;font-size:20px">Día ${se.day} · ${b.n}</div><div class="small">Semana ${Math.floor((se.day-1)/7)+1} · ${w.name}</div></div>${se.phase==='done'?'':'<button class="ghost" id="xit">Pausar</button>'}</div>`;
   let body='';
   if(se.phase==='warm'){
-    const running=se.endAt>0;
-    body=`<div class="phase">Calentamiento · 5 minutos</div><div class="exname">Movilidad articular</div>
-     ${running?ring((se.endAt-Date.now())/1000,300,'','restante'):''}
-     <ul class="mob">${MOB.map(m=>`<li>${m}</li>`).join('')}</ul>
-     <div class="row">${running?'':'<button class="btn" id="wgo">Empezar 5:00</button>'}<button class="ghost" id="wskip">${running?'Listo, a entrenar':'Saltar calentamiento'}</button></div>`;
+    const running=se.endAt>0,wi=se.wi||0,M=MOB[wi];
+    body=running?`<div class="phase">Calentamiento · ${wi+1} de ${MOB.length}</div><div class="exname">${M[0]}</div><div class="cue">${M[1]}</div>
+     ${ring((se.endAt-Date.now())/1000,M[2],'','segundos')}
+     ${wi+1<MOB.length?`<div class="small">Sigue: <b style="color:var(--ink)">${MOB[wi+1][0]}</b></div>`:'<div class="small">Último. Después arranca la misión.</div>'}
+     <div class="row"><button class="ghost" id="wnext">Siguiente</button><button class="ghost" id="wskip">Listo, a entrenar</button></div>`
+    :`<div class="phase">Calentamiento · 5 minutos</div><div class="exname">Movilidad articular</div>
+     <ul class="mob">${MOB.map(m=>`<li><b>${m[0]}</b> · ${m[2]} s</li>`).join('')}</ul>
+     <div class="small">Cada ejercicio tiene su temporizador y pasa solo al siguiente.</div>
+     <div class="row"><button class="btn" id="wgo">Empezar</button><button class="ghost" id="wskip">Saltar calentamiento</button></div>`;
   }else if(se.phase==='ready'||se.phase==='work'){
     const pips=`<div class="pips">${[0,1,2].map(j=>`<span class="${j<se.s?'d':j===se.s?'c':''}"></span>`).join('')}</div>`;
     const head=`<div class="phase">Ejercicio ${se.i+1} de ${se.ex.length} · Serie ${se.s+1} de 3</div>${se.s===0&&se.phase==='ready'?figSVG(k):''}<div class="exname">${E.n}</div>${pips}<div class="cue">${E.c}</div>${se.s===0&&se.phase==='ready'?vidLink(VQ[k]):''}`;
@@ -568,7 +572,8 @@ function bindSession(){
   const se=S.session,w=weekOf(se.day);
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
   on('xit',()=>{save();closeOv()});
-  on('wgo',()=>{unlockAudio();se.endAt=Date.now()+300000;save();drawSession()});
+  on('wgo',()=>{unlockAudio();se.wi=0;se.endAt=Date.now()+MOB[0][2]*1000;save();drawSession()});
+  on('wnext',()=>warmNext());
   on('wskip',()=>{se.phase='ready';se.endAt=0;save();drawSession()});
   on('mn',()=>{se.val=Math.max(0,se.val-1);$('rv').textContent=se.val});
   on('pl',()=>{se.val++;$('rv').textContent=se.val});
@@ -601,9 +606,15 @@ function logSet(v){
   save();drawSession();
 }
 function yogaNext(){
-  const se=S.session;se.yi++;
+  const se=S.session;se.yi++;se._m=false;
   if(se.yi>=se.yq.length){se.yogaDone=true;finish();return}
   se.endAt=Date.now()+YSEC*1000;save();drawSession();
+}
+function warmNext(){
+  const se=S.session;se.wi=(se.wi||0)+1;se._m=false;
+  if(se.wi>=MOB.length){se.phase='ready';se.endAt=0;se.wi=0}
+  else se.endAt=Date.now()+MOB[se.wi][2]*1000;
+  save();drawSession();
 }
 function toReady(){
   const se=S.session,w=weekOf(se.day),k=se.ex[se.i];
@@ -617,15 +628,17 @@ function onTick(){
   const se=S.session;if(!se)return;
   if(!se.endAt||!['warm','work','rest','yoga'].includes(se.phase))return;
   const left=(se.endAt-Date.now())/1000;
-  const tot=se.phase==='yoga'?YSEC:se.phase==='warm'?300:se.phase==='work'?se.dur:weekOf(se.day).rest;
+  const tot=se.phase==='yoga'?YSEC:se.phase==='warm'?MOB[se.wi||0][2]:se.phase==='work'?se.dur:weekOf(se.day).rest;
   const rt=$('rt'),rg=$('rg');
   if(rt)rt.textContent=fmt(Math.max(0,Math.ceil(left)));
   if(rg){const C=2*Math.PI*90;rg.setAttribute('stroke-dashoffset',C*(1-Math.max(0,Math.min(1,left/tot))))}
+  const cue=se.phase==='warm'?MOB[se.wi||0][1]:se.phase==='yoga'?YP[se.yq[se.yi]].c:'';
+  if(/mitad/.test(cue)&&left<=tot/2&&left>3&&!se._m){se._m=true;beep(880,.12);beep(880,.12,.2);toast(se.phase==='warm'&&/sentido/.test(cue)?'Cambiá de sentido':'Cambiá de lado')}
   const sec=Math.ceil(left);
   if(sec<=3&&sec>=1&&se._b!==sec){se._b=sec;beep(520,.08)}
   if(left<=0){
     se._b=0;endBeep();
-    if(se.phase==='warm'){se.phase='ready';se.endAt=0;save();drawSession()}
+    if(se.phase==='warm')warmNext();
     else if(se.phase==='work')logSet(se.dur);
     else if(se.phase==='yoga')yogaNext();
     else toReady();
