@@ -242,7 +242,7 @@ svg.fig{width:min(320px,82vw);height:auto;display:block;margin:0 auto}
     <p><b>Puntos:</b> 10 por serie, 50 por misión cumplida, 25 extra si todas las series llegan al tope del rango y 15 por la vuelta a la calma. El descanso activo suma 30.</p>
   </div>
 </div></section>
-<footer class="band"><div class="wrap">Basado en el «Plan de Calistenia Militar · 28 Días». Si sentís dolor articular, cortá y consultá a un profesional. · Versión 7</div></footer>
+<footer class="band"><div class="wrap">Basado en el «Plan de Calistenia Militar · 28 Días». Si sentís dolor articular, cortá y consultá a un profesional. · Versión 8</div></footer>
 </main>
 
 <div id="ov" role="dialog" aria-modal="true"></div>
@@ -753,11 +753,12 @@ function daySheet(d){
    <div class="stage"><div class="exname">${info?.done?(info.rest?'Descanso activo':'Cumplido'):'Pendiente'}</div>
    <div class="small">Semana ${Math.floor((d-1)/7)+1} · ${w.name} · 3 × ${w.lo}–${w.hi} · ${w.tTxt}${info?.date?' · registrado el '+info.date.split('-').reverse().join('/'):''}</div>
    ${info?.yoga?'<div class="small">Yoga en silla completado</div>':''}
-   <div class="sheet">${rows||`<ul class="mob">${exercisesFor(d).map(k=>`<li>${EX[k].n}</li>`).join('')}</ul>`}</div>
+   <div class="sheet">${rows||`<ul class="exlist" style="margin:0">${exercisesFor(d).map((k,i)=>`<li><button data-k="${k}"><i>${i+1}</i>${figSVG(k).replace('class="fig"','class="fig mini"')}<span>${EX[k].n}</span><span class="see">Ver cómo</span></button></li>`).join('')}</ul>`}</div>
    <div class="row">${info?.done?'<button class="ghost" id="undo">Desmarcar día</button>':'<button class="btn" id="dgo">Entrenar este día</button>'}${!info?.done&&RESTOK.includes(d)?'<button class="ghost" id="drest">Descanso activo: yoga</button><button class="ghost" id="drest2">Descanso total</button>':''}</div></div>`;
   ov.classList.add('show');document.body.style.overflow='hidden';
   $('xc').onclick=()=>{ov.classList.remove('show');document.body.style.overflow=''};
   if($('undo'))$('undo').onclick=()=>{delete S.days[d];save();ov.classList.remove('show');document.body.style.overflow='';render();toast('Día '+d+' desmarcado')};
+  ov.querySelectorAll('.exlist button').forEach(x=>x.onclick=()=>{demo(x.dataset.k);const c=$('dx');if(c)c.onclick=()=>daySheet(d)});
   if($('dgo'))$('dgo').onclick=()=>{if(S.session&&S.session.day!==d)S.session=null;startSession(d)};
   if($('drest'))$('drest').onclick=()=>startRestYoga(d);
   if($('drest2'))$('drest2').onclick=()=>{ov.classList.remove('show');document.body.style.overflow='';markRest(d)};
