@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Calistenia militar 28 días</title>
-<meta name="claude:search" content="App de entrenamiento de calistenia militar de 28 días para el teléfono: muestra la misión del día, guía cada serie con temporizadores de trabajo y descanso, y registra repeticiones. Cierra cada misión con posturas de yoga en silla. Suma experiencia, sube de rango desde Recluta hasta Coronel y desbloquea medallas. Tiene un arsenal donde marcás tu equipo (banda, barra, mancuernas) para desbloquear ejercicios. Permite copiar y restaurar un respaldo del progreso. Estética militar oscura en verde oliva con letras de esténcil, con figuras animadas que muestran cada ejercicio y enlaces a videos de ejemplo, al estilo de un rastreador de hábitos o plan de entrenamiento.">
+<meta name="claude:search" content="App de entrenamiento de calistenia militar de 28 días para el teléfono: muestra la misión del día, guía cada serie con temporizadores de trabajo y descanso, y registra repeticiones. Cierra cada misión con posturas de yoga en silla. Suma experiencia, sube de rango desde Recluta hasta Coronel y desbloquea medallas. Registra el peso con promedio de 7 días, sube el objetivo de cada ejercicio cuando lo cumplís dos veces seguidas y permite grabarte para revisar la técnica en cámara lenta. Tiene un arsenal donde marcás tu equipo (banda, barra, mancuernas) para desbloquear ejercicios. Permite copiar y restaurar un respaldo del progreso. Estética militar oscura en verde oliva con letras de esténcil, con figuras animadas que muestran cada ejercicio y enlaces a videos de ejemplo, al estilo de un rastreador de hábitos o plan de entrenamiento.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -168,12 +168,17 @@ footer{color:var(--dim);font-size:13px}
 .gnext{color:var(--acc)!important;font-weight:600}
 svg.fig.mini{width:76px;flex:none;margin:0;background:rgba(0,0,0,.25);border-radius:8px}
 .exlist button{align-items:center!important}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;width:100%;justify-items:center}
+@media(min-width:620px){.cmp:has(.recbox:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}}
+.recbox{width:100%;max-width:420px}
+.recbox video{width:100%;max-height:46vh;border-radius:14px;background:#000;display:block}
 svg.fig{width:min(320px,82vw);height:auto;display:block;margin:0 auto}
 .vid{color:var(--acc);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 6px}
 .vid:focus-visible{outline:3px solid var(--acc);border-radius:8px}
 .exlist button{background:none;padding:0;min-height:36px;text-align:left;display:flex;gap:10px;align-items:baseline;width:100%;border-radius:8px}
 .exlist .see{margin-left:auto;color:var(--acc);font-size:14px;font-weight:700;flex:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -213,6 +218,33 @@ svg.fig{width:min(320px,82vw);height:auto;display:block;margin:0 auto}
   </div>
 </div></section>
 
+<section class="band"><div class="wrap cols">
+  <div class="card">
+    <h2>Peso</h2>
+    <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-end">
+      <div><div class="big" id="wAvg">—</div><span class="small">promedio de 7 días (kg)</span></div>
+      <div><div class="cond" style="font-size:26px;font-weight:800" id="wDelta">—</div><span class="small">vs. la semana anterior</span></div>
+      <div><div class="cond" style="font-size:26px;font-weight:800" id="fAvg">—</div><span class="small">grasa, tendencia 7 días</span></div>
+    </div>
+    <svg id="wChart" style="width:100%;height:170px;display:block;margin-top:12px" aria-label="Gráfico de peso"></svg>
+    <p class="small" id="wNote">Puntos: cada pesaje. Línea: promedio de 7 días.</p>
+  </div>
+  <div class="card">
+    <h2>Cargar pesaje</h2>
+    <form id="wForm" style="display:grid;gap:10px">
+      <label class="small" for="wKg">Peso (kg)</label>
+      <input id="wKg" type="number" inputmode="decimal" step="0.1" min="30" max="250" required style="font-size:22px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--ink)">
+      <label class="small" for="wFat">Grasa corporal (%) · opcional</label>
+      <input id="wFat" type="number" inputmode="decimal" step="0.1" min="3" max="60" style="font-size:18px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--ink)">
+      <label class="small" for="wDate">Fecha</label>
+      <input id="wDate" type="date" style="font-size:16px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--ink)">
+      <button class="btn" type="submit">Guardar pesaje</button>
+    </form>
+    <p class="small">Pesate en las mismas condiciones: al levantarte, después del baño, antes de comer. El número de un día varía 1 a 2 kg por agua y comida; mirá la línea, no el punto. La grasa por bioimpedancia de la balanza es poco precisa: sirve solo como tendencia.</p>
+    <div id="wList"></div>
+  </div>
+</div></section>
+
 <section class="band" style="background:#10140d"><div class="wrap">
   <h2>Arsenal</h2>
   <p class="small" style="margin-top:-8px">Marcá el equipo que tenés: cada uno desbloquea ejercicios en tu plan.</p>
@@ -241,10 +273,11 @@ svg.fig{width:min(320px,82vw);height:auto;display:block;margin:0 auto}
     <p><b>Progresión:</b> semana 1, 10–12 reps y 60 s de descanso; semana 2, 12–15 y 55 s; semana 3, 15–18 y 50 s; semana 4, 18–20+ y 45 s. Plancha y acondicionamiento van por tiempo: 30, 35–40, 45 y 50–60 s.</p>
     <p><b>Recuperación:</b> calentá 5 minutos (hombros, cadera, muñecas). Si sentís fatiga acumulada, usá el día 7 de cada semana como descanso total.</p>
     <p><b>Yoga en silla:</b> cierra cada misión con las 3 posturas de su día (60 s cada una). El programa de yoga tiene 24 días; del 25 al 28 se repiten los días 1 a 4. Los días 7, 14 y 21, el descanso activo es una sesión de yoga de 6 minutos.</p>
+    <p><b>Progresión automática:</b> si en dos sesiones seguidas de un ejercicio todas las series llegan al tope del rango, el objetivo de ese ejercicio sube 2 repeticiones (o 5 s si es por tiempo). Si dos sesiones seguidas quedan lejos del objetivo, baja un nivel.</p>
     <p><b>Puntos:</b> 10 por serie, 50 por misión cumplida, 25 extra si todas las series llegan al tope del rango y 15 por la vuelta a la calma. El descanso activo suma 30.</p>
   </div>
 </div></section>
-<footer class="band"><div class="wrap">Basado en el «Plan de Calistenia Militar · 28 Días». Si sentís dolor articular, cortá y consultá a un profesional. · Versión 9</div></footer>
+<footer class="band"><div class="wrap">Basado en el «Plan de Calistenia Militar · 28 Días». Si sentís dolor articular, cortá y consultá a un profesional. · Versión 10</div></footer>
 </main>
 
 <div id="ov" role="dialog" aria-modal="true"></div>
@@ -354,10 +387,10 @@ const GEAR=[
 const REQ={brow:g=>g.banda,face:g=>g.banda&&g.anclaje,pull:g=>g.barra,dbrow:g=>g.m5||g.m10,gob:g=>g.m5||g.m10,lat:g=>g.m5||g.m10,rdl:g=>g.m10,dl:g=>g.barbell,bbrow:g=>g.barbell,ohp:g=>g.barbell};
 const KEY='calis28-v1';
 const $=id=>document.getElementById(id);
-const blank=()=>({v:1,days:{},pb:{},equip:false,warm:true,sound:true,yoga:true,gear:{},session:null,updated:0});
+const blank=()=>({v:1,days:{},pb:{},equip:false,warm:true,sound:true,yoga:true,gear:{},lvl:{},hist:{},weight:[],session:null,updated:0});
 let S=blank();
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(blank(),JSON.parse(r))}catch(e){}
-const fixGear=()=>{if(!S.gear||typeof S.gear!=='object')S.gear={};if(S.equip&&!('banda' in S.gear))S.gear.banda=true};fixGear();
+const fixGear=()=>{for(const [k,v] of [['lvl',{}],['hist',{}]])if(!S[k]||typeof S[k]!=='object')S[k]=v;if(!Array.isArray(S.weight))S.weight=[];if(!S.gear||typeof S.gear!=='object')S.gear={};if(S.equip&&!('banda' in S.gear))S.gear.banda=true};fixGear();
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const weekOf=d=>WEEKS[Math.floor((d-1)/7)];
@@ -374,6 +407,22 @@ function streak(){
   if(!set.has(key(d)))d.setDate(d.getDate()-1);
   while(set.has(key(d))){n++;d.setDate(d.getDate()-1)}
   return n;
+}
+const tgt=(k,w)=>{const b=(S.lvl||{})[k]||0;return EX[k].time?{t:w.t+b,b}:{lo:w.lo+b,hi:w.hi+b,b}};
+const STEP=k=>EX[k].time?5:2;
+function progress(log,w){
+  const ups=[],downs=[];
+  Object.keys(log).forEach(k=>{
+    const v=log[k].filter(x=>x!=null);if(!v.length)return;
+    const T=tgt(k,w);
+    const r=EX[k].time?(v.every(x=>x>=T.t)?'hit':v.reduce((a,b)=>a+b,0)/v.length<T.t-10?'low':'ok')
+                      :(v.length>=3&&v.every(x=>x>=T.hi)?'hit':v.reduce((a,b)=>a+b,0)/v.length<T.lo-1?'low':'ok');
+    const h=((S.hist[k]||[]).concat(r)).slice(-2);
+    if(h.length===2&&h[0]==='hit'&&h[1]==='hit'){S.lvl[k]=(S.lvl[k]||0)+STEP(k);S.hist[k]=[];ups.push(k)}
+    else if(h.length===2&&h[0]==='low'&&h[1]==='low'&&(S.lvl[k]||0)>0){S.lvl[k]=Math.max(0,S.lvl[k]-STEP(k));S.hist[k]=[];downs.push(k)}
+    else S.hist[k]=h;
+  });
+  return {ups,downs};
 }
 const exUnlocked=k=>!!(REQ[k]&&REQ[k](S.gear||{}));
 const inPlan=k=>{for(let d=1;d<=28;d++)if(exercisesFor(d).includes(k))return PLAN[d-1];return null};
@@ -513,12 +562,24 @@ function figFrame(now){
   requestAnimationFrame(figFrame);
 }
 requestAnimationFrame(figFrame);
-function demo(k){
+let recURL=null;
+function demo(k,onClose){
   const E=EX[k];
   ov.innerHTML=`<div class="ovtop"><div class="cond" style="font-weight:800;font-size:20px">Cómo se hace</div><button class="ghost" id="dx">Cerrar</button></div>
-   <div class="stage">${figSVG(k)}<div class="exname">${E.n}</div><div class="cue">${E.c}</div>${vidLink(VQ[k])}</div>`;
+   <div class="stage"><div class="cmp">${figSVG(k)}<div id="recBox" class="recbox" hidden><video id="recV" playsinline muted loop></video></div></div>
+   <div class="exname">${E.n}</div><div class="cue">${E.c}</div>
+   <div id="recCtl" class="row" hidden><button class="ghost" data-sp="0.25">×0,25</button><button class="ghost" data-sp="0.5">×0,5</button><button class="ghost" data-sp="1">×1</button><button class="ghost" id="recBk" aria-label="Retroceder un cuadro">◀ cuadro</button><button class="ghost" id="recFw" aria-label="Avanzar un cuadro">cuadro ▶</button><button class="ghost" id="recPl">Pausa</button></div>
+   <div class="row"><label class="btn" for="recIn" style="display:inline-flex;align-items:center;border-radius:12px;cursor:pointer">Grabarme</label>${vidLink(VQ[k])}</div>
+   <input id="recIn" type="file" accept="video/*" hidden>
+   <div class="small">Apoyá el celular de costado, a 2 o 3 metros, con todo el cuerpo en cuadro. El video no se guarda en la app.</div></div>`;
   ov.classList.add('show');document.body.style.overflow='hidden';
-  $('dx').onclick=()=>{ov.classList.remove('show');document.body.style.overflow=''};
+  const v=$('recV');
+  $('recIn').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(recURL)URL.revokeObjectURL(recURL);recURL=URL.createObjectURL(f);v.src=recURL;$('recBox').hidden=false;$('recCtl').hidden=false;v.playbackRate=.5;v.play().catch(()=>{})};
+  ov.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{v.playbackRate=+b.dataset.sp;v.play().catch(()=>{});$('recPl').textContent='Pausa'});
+  $('recPl').onclick=()=>{if(v.paused){v.play().catch(()=>{});$('recPl').textContent='Pausa'}else{v.pause();$('recPl').textContent='Seguir'}};
+  $('recBk').onclick=()=>{v.pause();$('recPl').textContent='Seguir';v.currentTime=Math.max(0,v.currentTime-1/30)};
+  $('recFw').onclick=()=>{v.pause();$('recPl').textContent='Seguir';v.currentTime=Math.min(v.duration||0,v.currentTime+1/30)};
+  $('dx').onclick=()=>{v.pause();v.removeAttribute('src');if(recURL){URL.revokeObjectURL(recURL);recURL=null}if(onClose)onClose();else{ov.classList.remove('show');document.body.style.overflow=''}};
 }
 
 /* ---------- medals ---------- */
@@ -620,10 +681,10 @@ function render(){
   $('totReps').textContent=allReps();
   $('totTime').textContent=Math.round(doneDays().reduce((a,d)=>a+sumTime(d),0)/60);
   // records
-  $('recs').innerHTML=Object.keys(EX).filter(k=>S.pb[k]||(k!=='row'&&(!EX[k].g||exUnlocked(k)))).map(k=>`<div class="rec"><span>${EX[k].n}</span><b>${S.pb[k]?S.pb[k]+(EX[k].time?' s':' reps'):'—'}</b></div>`).join('');
+  $('recs').innerHTML=Object.keys(EX).filter(k=>S.pb[k]||(k!=='row'&&(!EX[k].g||exUnlocked(k)))).map(k=>`<div class="rec"><span>${EX[k].n}${S.lvl[k]?` <span class="small" style="color:var(--ok)">· nivel +${S.lvl[k]}</span>`:''}</span><b>${S.pb[k]?S.pb[k]+(EX[k].time?' s':' reps'):'—'}</b></div>`).join('');
   // medals
   $('medals').innerHTML=MEDALS.map(m=>`<div class="medal ${m.ok()?'':'off'}">${medalSvg(m.c,m.g)}<b>${m.n}</b><span>${m.d}</span></div>`).join('');
-  renderGear();
+  renderGear();renderWeight();
   // toggles
   $('tWarm').setAttribute('aria-pressed',S.warm!==false);$('tYoga').setAttribute('aria-pressed',S.yoga!==false);$('tSound').setAttribute('aria-pressed',S.sound!==false);
 }
@@ -643,7 +704,7 @@ function startSession(d){
   unlockAudio();
   if(!S.session||S.session.day!==d){
     const ex=exercisesFor(d);
-    S.session={day:d,ex,i:0,s:0,phase:S.warm!==false?'warm':'ready',endAt:0,log:{},val:weekOf(d).lo,q:0,wq:WARM[wkey(d)].map(x=>x.slice())};
+    S.session={day:d,ex,i:0,s:0,phase:S.warm!==false?'warm':'ready',endAt:0,log:{},val:EX[ex[0]].time?0:tgt(ex[0],weekOf(d)).lo,q:0,wq:WARM[wkey(d)].map(x=>x.slice())};
   }
   save();openOv();
 }
@@ -676,12 +737,14 @@ function drawSession(){
      <div class="row"><button class="btn" id="wgo">Empezar</button><button class="ghost" id="wskip">Saltar calentamiento</button></div>`;
   }else if(se.phase==='ready'||se.phase==='work'){
     const pips=`<div class="pips">${[0,1,2].map(j=>`<span class="${j<se.s?'d':j===se.s?'c':''}"></span>`).join('')}</div>`;
-    const head=`<div class="phase">Ejercicio ${se.i+1} de ${se.ex.length} · Serie ${se.s+1} de 3</div>${se.s===0&&se.phase==='ready'?figSVG(k):''}<div class="exname">${E.n}</div>${pips}<div class="cue">${E.c}</div>${se.s===0&&se.phase==='ready'?vidLink(VQ[k]):''}`;
+    const head=`<div class="phase">Ejercicio ${se.i+1} de ${se.ex.length} · Serie ${se.s+1} de 3</div>${se.s===0&&se.phase==='ready'?figSVG(k):''}<div class="exname">${E.n}</div>${pips}<div class="cue">${E.c}</div>${se.s===0&&se.phase==='ready'?`<div class="row">${vidLink(VQ[k])}<button class="ghost" id="tech">Grabarme</button></div>`:''}`;
     if(E.time){
-      if(se.phase==='ready')body=`${head}<div class="reps">${w.t}<span style="font-size:.3em"> s</span></div><div class="small">Objetivo ${w.tTxt}</div><div class="row"><button class="ghost" id="tminus">−5 s</button><button class="ghost" id="tplus">+5 s</button></div><button class="btn wide" id="wstart">Iniciar ${se.dur||w.t} s</button>`;
+      const T=tgt(k,w);
+      if(se.phase==='ready')body=`${head}<div class="reps">${se.dur||T.t}<span style="font-size:.3em"> s</span></div><div class="small">Objetivo ${T.b?T.t+' s · nivel +'+T.b+' s':w.tTxt}</div><div class="row"><button class="ghost" id="tminus">−5 s</button><button class="ghost" id="tplus">+5 s</button></div><button class="btn wide" id="wstart">Iniciar ${se.dur||T.t} s</button>`;
       else body=`${head}${ring((se.endAt-Date.now())/1000,se.dur,'','¡Aguantá!')}<button class="ghost" id="wend">Terminé antes</button>`;
     }else{
-      body=`${head}<div class="small">Objetivo ${w.lo}–${w.hi}${w===WEEKS[3]?'+':''} reps${S.pb[k]?` · tu récord ${S.pb[k]}`:''}</div>
+      const T=tgt(k,w);
+      body=`${head}<div class="small">Objetivo ${T.lo}–${T.hi}${w===WEEKS[3]?'+':''} reps${T.b?` · nivel +${T.b}`:''}${S.pb[k]?` · tu récord ${S.pb[k]}`:''}</div>
        <div class="stepper"><button id="mn" aria-label="Menos">−</button><div class="reps" id="rv">${se.val}</div><button id="pl" aria-label="Más">+</button></div>
        <button class="btn wide" id="sdone">Serie completada</button>`;
     }
@@ -708,15 +771,17 @@ function bindSession(){
   const se=S.session,w=weekOf(se.day);
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
   on('xit',()=>{save();closeOv()});
+  on('tech',()=>demo(se.ex[se.i],()=>drawSession()));
   on('wgo',()=>{unlockAudio();se.wi=0;se.wq=warmQ(se);se.endAt=Date.now()+wItem(se,0).t*1000;save();drawSession()});
   on('wnext',()=>warmNext());
   on('wskip',()=>{se.phase='ready';se.endAt=0;save();drawSession()});
   on('mn',()=>{se.val=Math.max(0,se.val-1);$('rv').textContent=se.val});
   on('pl',()=>{se.val++;$('rv').textContent=se.val});
   on('sdone',()=>logSet(se.val));
-  on('tminus',()=>{se.dur=Math.max(10,(se.dur||w.t)-5);drawSession()});
-  on('tplus',()=>{se.dur=(se.dur||w.t)+5;drawSession()});
-  on('wstart',()=>{unlockAudio();se.dur=se.dur||w.t;se.phase='work';se.endAt=Date.now()+se.dur*1000;save();drawSession()});
+  const T0=se.ex[se.i]&&EX[se.ex[se.i]]?.time?tgt(se.ex[se.i],w).t:w.t;
+  on('tminus',()=>{se.dur=Math.max(10,(se.dur||T0)-5);drawSession()});
+  on('tplus',()=>{se.dur=(se.dur||T0)+5;drawSession()});
+  on('wstart',()=>{unlockAudio();se.dur=se.dur||T0;se.phase='work';se.endAt=Date.now()+se.dur*1000;save();drawSession()});
   on('wend',()=>{logSet(Math.max(0,Math.round(se.dur-(se.endAt-Date.now())/1000)))});
   on('r15',()=>{se.endAt+=15000;save();onTick()});
   on('rskip',()=>toReady());
@@ -756,8 +821,9 @@ function toReady(){
   const se=S.session,w=weekOf(se.day),k=se.ex[se.i];
   se.phase='ready';se.endAt=0;
   const prev=se.log[k]?.[se.s-1];
-  se.val=prev!=null?prev:Math.max(w.lo,0);
-  if(EX[k].time)se.dur=se.log[k]?.[se.s-1]?Math.max(w.t,se.log[k][se.s-1]):w.t;
+  const T=tgt(k,w);
+  se.val=prev!=null?prev:EX[k].time?0:T.lo;
+  if(EX[k].time)se.dur=se.log[k]?.[se.s-1]?Math.max(T.t,se.log[k][se.s-1]):T.t;
   save();drawSession();
 }
 function onTick(){
@@ -789,14 +855,15 @@ function finish(){
   if(se.rest){xp=30+yb;S.days[d]={done:true,rest:true,date:today(),log:{},xp,top:false,yoga:!!se.yogaDone}}
   else{
     let sets=0;top=true;
-    Object.keys(se.log).forEach(k=>{se.log[k].forEach(v=>{sets++;if(EX[k].time?v<w.t:v<w.hi)top=false;if(v>(S.pb[k]||0))S.pb[k]=v})});
+    Object.keys(se.log).forEach(k=>{const T=tgt(k,w);se.log[k].forEach(v=>{sets++;if(EX[k].time?v<T.t:v<T.hi)top=false;if(v>(S.pb[k]||0))S.pb[k]=v})});
+    var prog=progress(se.log,w);
     xp=sets*10+50+(top?25:0)+yb;
     S.days[d]={done:true,date:today(),log:se.log,xp,top,yoga:!!se.yogaDone};
   }
   S.best=Math.max(S.best||0,streak());
   const ar=rankIdx(doneDays().length);
   const nm=MEDALS.filter(m=>m.ok()&&!beforeMedals.has(m.id));
-  lastResult={xp,top,yoga:!!se.yogaDone,rest:!!se.rest,reps:sumReps(d),time:sumTime(d),rankUp:ar>beforeRank?ar:-1,medals:nm.map(m=>m.n)};
+  lastResult={prog:typeof prog==='undefined'?null:prog,xp,top,yoga:!!se.yogaDone,rest:!!se.rest,reps:sumReps(d),time:sumTime(d),rankUp:ar>beforeRank?ar:-1,medals:nm.map(m=>m.n)};
   se.phase='done';save();drawSession();endBeep();
 }
 function summary(){
@@ -807,6 +874,8 @@ function summary(){
    <div class="exname">${r.rankUp>=0?'¡Ascenso a '+RANKS[r.rankUp][0]+'!':(r.rest?'Descanso activo cumplido':'Día '+S.session.day+' cumplido')}</div>
    ${r.top?'<div class="quote" style="color:var(--acc)">Todas las series al tope del rango. +25 XP</div>':''}
    ${r.yoga?'<div class="small">Vuelta a la calma completa. +15 XP</div>':''}
+   ${r.prog&&r.prog.ups.length?`<div class="newm"><b>Subiste de nivel:</b> ${r.prog.ups.map(k=>EX[k].n+' (+'+STEP(k)+(EX[k].time?' s':' reps')+')').join(', ')}. Dos sesiones seguidas al tope: la próxima vez el objetivo es más alto.</div>`:''}
+   ${r.prog&&r.prog.downs.length?`<div class="newm"><b>Ajuste:</b> ${r.prog.downs.map(k=>EX[k].n).join(', ')} baja un nivel. Dos sesiones lejos del objetivo; mejor consolidar la técnica.</div>`:''}
    <div class="sum"><div><b>+${r.xp}</b><span>XP</span></div><div><b>${r.reps}</b><span>reps</span></div><div><b>${r.time}</b><span>segundos</span></div></div>
    ${r.medals.length?`<div class="newm"><b>Medalla nueva:</b> ${r.medals.join(', ')}</div>`:''}
    <div class="small">${nextDay()?`Próxima misión: día ${nextDay()}, ${BLOCKS[PLAN[nextDay()-1]].n.toLowerCase()}.`:'Completaste la campaña de 28 días.'}</div>
@@ -842,6 +911,44 @@ let tt=null;
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2600)}
 
 /* ---------- settings ---------- */
+const dkey=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+const dparse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+function avg7(list,f,endStr){const end=dparse(endStr),st=new Date(end);st.setDate(st.getDate()-6);const v=list.filter(x=>x[f]!=null&&dparse(x.d)>=st&&dparse(x.d)<=end).map(x=>x[f]);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
+function renderWeight(){
+  const L=[...(S.weight||[])].sort((a,b)=>a.d<b.d?-1:1);
+  if($('wDate')&&!$('wDate').value)$('wDate').value=today();
+  if(!L.length){$('wAvg').textContent='—';$('wDelta').textContent='—';$('fAvg').textContent='—';$('wChart').innerHTML='';$('wList').innerHTML='';$('wNote').textContent='Cargá tu primer pesaje para ver la tendencia.';return}
+  const last=L[L.length-1].d,a=avg7(L,'kg',last);
+  const prevEnd=dparse(last);prevEnd.setDate(prevEnd.getDate()-7);const pa=avg7(L,'kg',dkey(prevEnd));
+  $('wAvg').textContent=a.toFixed(1);
+  const dEl=$('wDelta');if(pa!=null){const df=a-pa;dEl.textContent=(df>0?'+':'')+df.toFixed(1)+' kg';dEl.style.color=Math.abs(df)<.2?'var(--dim)':'var(--ink)'}else dEl.textContent='—';
+  const fa=avg7(L,'fat',last);$('fAvg').textContent=fa!=null?fa.toFixed(1)+' %':'—';
+  $('wNote').textContent=L.length<7?'Puntos: cada pesaje. Línea: promedio de 7 días. Con menos de una semana de datos, el promedio todavía se mueve mucho.':'Puntos: cada pesaje. Línea: promedio de 7 días.';
+  $('wList').innerHTML='<div class="small" style="margin-top:8px">Últimos pesajes</div>'+L.slice(-5).reverse().map(x=>`<div class="rec"><span>${x.d.split('-').reverse().join('/')}${x.fat!=null?` · ${x.fat.toFixed(1)} %`:''}</span><span style="display:flex;gap:8px;align-items:center"><b>${x.kg.toFixed(1)}</b><button class="ghost" style="min-height:36px;padding:4px 10px" data-wd="${x.d}" aria-label="Borrar pesaje">Borrar</button></span></div>`).join('');
+  document.querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>{S.weight=S.weight.filter(x=>x.d!==b.dataset.wd);save();renderWeight();toast('Pesaje borrado')});
+  drawWeight();
+}
+function drawWeight(){
+  const sv=$('wChart');if(!sv)return;const L=[...(S.weight||[])].sort((a,b)=>a.d<b.d?-1:1);if(!L.length)return;
+  const W=sv.clientWidth||320,H=170,pl=36,pr=8,pt=10,pb=22;
+  const t0=dparse(L[0].d).getTime(),t1=Math.max(dparse(L[L.length-1].d).getTime(),t0+6*864e5);
+  const avs=L.map(x=>avg7(L,'kg',x.d));const ys=L.map(x=>x.kg).concat(avs);
+  let lo=Math.min(...ys),hi=Math.max(...ys);if(hi-lo<2){const m=(hi+lo)/2;lo=m-1;hi=m+1}
+  const X=d=>pl+(dparse(d).getTime()-t0)/(t1-t0)*(W-pl-pr),Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
+  let g='';[lo,(lo+hi)/2,hi].forEach(v=>{g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--dim)">${v.toFixed(1)}</text>`});
+  g+=L.map(x=>`<circle cx="${X(x.d)}" cy="${Y(x.kg)}" r="3.5" fill="var(--dim)"/>`).join('');
+  g+=`<polyline fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round" points="${L.map((x,i)=>X(x.d)+','+Y(avs[i])).join(' ')}"/>`;
+  g+=`<text x="${pl}" y="${H-4}" font-size="12" fill="var(--dim)">${L[0].d.split('-').reverse().slice(0,2).join('/')}</text><text x="${W-pr}" y="${H-4}" font-size="12" fill="var(--dim)" text-anchor="end">${L[L.length-1].d.split('-').reverse().slice(0,2).join('/')}</text>`;
+  sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML=g;
+}
+const wro=new ResizeObserver(()=>drawWeight());wro.observe($('wChart'));
+$('wForm').addEventListener('submit',e=>{e.preventDefault();
+  const kg=parseFloat($('wKg').value),fat=parseFloat($('wFat').value),d=$('wDate').value||today();
+  if(!(kg>=30&&kg<=250)){toast('Revisá el peso');return}
+  const row={d,kg:Math.round(kg*10)/10};if(fat>=3&&fat<=60)row.fat=Math.round(fat*10)/10;
+  S.weight=(S.weight||[]).filter(x=>x.d!==d).concat(row);save();
+  $('wKg').value='';$('wFat').value='';renderWeight();toast('Pesaje guardado');
+});
 function renderGear(){
   const g=S.gear||{};
   const next=GEAR.find(x=>!g[x.id]&&x.tip);
